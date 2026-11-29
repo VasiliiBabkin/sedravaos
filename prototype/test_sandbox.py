@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
     def args(name,ps,*a):return ["systemd-run","--quiet","--wait","--collect","--pipe","--unit="+name,*[x for p in ps for x in ("-p",p)],"/probe",*a]
     p=b=None
     try:
-        p=subprocess.Popen(args(unit,props),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1,start_new_session=True)
+        p=subprocess.Popen(args(unit,props,d+"/host-marker",db),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,bufsize=1,start_new_session=True)
         uid=int(line(p).split()[1]);assert uid not in (0,owner)
         b=subprocess.Popen([exe,db,"broker",sock,str(uid)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,start_new_session=True,**identity)
         assert line(b)=="READY"
@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
     t=time.monotonic()
     try:
         p=subprocess.run(args(name,ps,"spin"),capture_output=True,text=True,timeout=12)
-        assert p.returncode!=0 and time.monotonic()-t<10,(p.returncode,p.stderr)
+        assert p.returncode!=0 and 1.5<time.monotonic()-t<10 and "SPINNING" in p.stdout,(p.returncode,p.stdout,p.stderr)
         print("PASS runtime deadline (nonzero exit)",p.returncode,flush=True)
     finally:subprocess.run(["systemctl","stop",name],capture_output=True,timeout=10)
 print("15 groups PASS; no permanent accounts or service units")
