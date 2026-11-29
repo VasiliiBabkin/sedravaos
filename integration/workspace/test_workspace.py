@@ -4,7 +4,9 @@ Trusted root test orchestrator only, fixed binaries and synthetic objects.
 No public service, permanent accounts, or arbitrary guest code.
 """
 import os,sys,pathlib,tempfile,pwd,grp,subprocess,select,signal,shutil,re,uuid,hashlib
-store,client=map(lambda p:str(pathlib.Path(p).resolve()),sys.argv[1:])
+store,client=map(lambda p:str(pathlib.Path(p).resolve()),sys.argv[1:3])
+interactive=sys.argv[3:]==["--interactive"]
+assert len(sys.argv)==3 or interactive
 assert os.geteuid()==0
 owner=61061
 guests={"counter":61062,"stock":61063}
@@ -75,8 +77,41 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
   return p.stdout.decode().strip()
  def act(name,action,slot):
   return invoke(name,"act","/slots/"+slot,action,slot=slot,request=name+"-"+slot)
+ def console():
+  print("SedravaOS Research Workspace | disposable synthetic session")
+  print("catalog | open counter/stock | show | act ACTION | history ROOT | recover | rights | revoke | quit")
+  name="counter";last={};revoked=set();serial=0
+  while True:
+   print(name+"> ",end="",flush=True)
+   line=sys.stdin.readline(1024)
+   if not line:break
+   parts=line.strip().split()
+   if not parts:continue
+   try:
+    if parts==["quit"]:break
+    if parts==["catalog"]:print(invoke(name,"catalog"));continue
+    if len(parts)==2 and parts[0]=="open" and parts[1] in guests:
+     name=parts[1];print(invoke(name,"show"));continue
+    if parts==["show"]:print(invoke(name,"show"));continue
+    if parts==["rights"]:print("rights: REVOKED" if name in revoked else "rights: READ, WRITE, HISTORY");continue
+    if parts==["revoke"] and name not in revoked:
+     admin("admin-revoke",caps[name]);revoked.add(name);print("REVOKED");continue
+    if len(parts)==2 and parts[0]=="history" and parts[1].isascii() and parts[1].isdigit() and len(parts[1])<=19:
+     print(invoke(name,"history",parts[1]));continue
+    if len(parts)==2 and parts[0]=="act" and parts[1] in ({"increment","decrement","reset"} if name=="counter" else {"receive","ship"}):
+     if serial>=64:print("session action budget exhausted");continue
+     serial+=1;slot="manual-"+str(serial);last[name]=slot
+     print(act(name,parts[1],slot));continue
+    if parts==["recover"] and name in last:
+     print(invoke(name,"recover","/slots/"+last[name]));continue
+    print("Unknown or unavailable command")
+   except AssertionError:
+    print("Action refused or outcome not confirmed; no automatic recomputation. Use recover for the last slot.")
+  print("SESSION CLOSED")
  try:
   for n in guests:start(n)
+  if interactive:
+   console();sys.exit(0)
   assert invoke("counter","catalog")=="counter | Counter\nstock | Stock";ck("actual native catalog")
   a=invoke("counter","show");b=invoke("stock","show");print(a,flush=True);print(b,flush=True)
   assert "VALUE count=0" in a and "BUTTON decrement | Subtract" in a
