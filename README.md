@@ -1,0 +1,31 @@
+# SedravaOS
+
+Research project for a data-centric operating environment and, conditionally, a standalone operating system.
+
+**Status: R0 — research specification in progress. No working OS, security proof or performance results yet.**
+
+## Architecture declaration
+
+- Data first; programs second.
+- Durable state, disposable computation.
+- Explicit, attenuable capabilities; no ambient authority in the guest model.
+- Atomic changes and inspectable history.
+- Restoring data must never restore revoked authority.
+- External effects are governed separately from historical state.
+- Persistence does not mean indefinite retention or physical indestructibility.
+- Complexity must earn its place through evidence.
+- No claimed advantage without reproducible tests.
+
+The proposed primitive is a versioned graph of typed objects; computations perform capability-limited transactions. External effects are explicitly mediated. Object identity is not authority.
+
+## Research program
+
+R0: specification, related work, threat model and falsification criteria. R1: durable object store. R2: capabilities. R3: time and transactions. R4: isolated execution and external effects. R5: demonstrator. R6: comparison and decision gate. R7+: standalone OS only if warranted.
+
+See [research specification](docs/R0.md) for hypotheses and gates. The first host will be Linux, with Rust and a conventional transactional storage engine; the project does not depend on Sedrava or SedravaSQL.
+
+## Non-goals
+
+No claims of universal ransomware prevention, exactly-once arbitrary external effects, elimination of backups, or novelty solely from combining known concepts. No production deployment before independent review and empirical validation.
+
+Project naming and architecture are provisional. A license has not yet been selected; public visibility alone does not grant an open-source license.
