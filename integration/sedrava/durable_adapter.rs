@@ -68,15 +68,14 @@ fn load(path:&Path,dir:&File)->Res<Vec<u8>>{
  let f=OpenOptions::new().read(true).custom_flags(0x20000|0x800).open(path.join("pending.bin")).map_err(|_|Failure::Journal)?;
  let m=f.metadata().map_err(|_|Failure::Journal)?;
  if !m.is_file()||m.nlink()!=1||m.mode()&0o777!=0o600||m.len()!=99{return Err(Failure::Journal)}
- let mut b=Vec::new();f.take(100).read_to_end(&mut b).map_err(|_|Failure::Journal)?;
+ let mut b=Vec::new();(&f).take(100).read_to_end(&mut b).map_err(|_|Failure::Journal)?;
  if b.len()!=99||!b.starts_with(b"SDR1\x03")||b[45]!=1||b[86]!=2||b[87..91]!=[0,0,0,8]{return Err(Failure::Journal)}
  let generation=number(&b[37..45])?;let obj=number(&b[46..54])?;
  if generation>i64::MAX as u64||obj==0||obj>i64::MAX as u64{return Err(Failure::Journal)}
  let value=i64::from_be_bytes(b[91..99].try_into().map_err(|_|Failure::Journal)?);
  if i32::try_from(value).is_err()||value<0{return Err(Failure::Journal)}
  // Durability before any send, including recovery of a complete pre-sync frame.
- let check=OpenOptions::new().read(true).custom_flags(0x20000|0x800).open(path.join("pending.bin")).map_err(|_|Failure::Journal)?;
- check.sync_all().and_then(|_|dir.sync_all()).map_err(|_|Failure::Journal)?;Ok(b)
+ f.sync_all().and_then(|_|dir.sync_all()).map_err(|_|Failure::Journal)?;Ok(b)
 }
 fn marker(s:&str)->Res<()>{
  println!("{s}");std::io::stdout().flush().map_err(|_|Failure::Unknown)?;
