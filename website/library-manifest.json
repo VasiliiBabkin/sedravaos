@@ -72,6 +72,12 @@
     "path": "docs/GUEST-ABI.md"
   },
   {
+    "id": "r4012",
+    "title": "R4-012 · Оптимизация SHA-256 и посредника",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R4-012.md"
+  },
+  {
     "id": "r4011",
     "title": "R4-011 · Восстановление запроса Sedrava",
     "kind": "ОТЧЁТ",
