@@ -2,7 +2,7 @@
 
 Research project for a data-centric operating environment and, conditionally, a standalone operating system.
 
-**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (57 ordinary groups, 7 stress phases in R4-001). No bootable OS, security proof or performance claims.**
+**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (72 ordinary groups, 7 stress phases in R4-002). No bootable OS, security proof or performance claims.**
 
 ## Project constitution
 
@@ -41,6 +41,8 @@ See [research specification](docs/R0.md) for hypotheses and gates. The first hos
 - [Public laboratory](https://os.virtreal.ru/) and [publication sources](website/README.md).
 
 - [R4-001: Linux local authority broker](docs/experiments/R4-001.md) and [development status](docs/STATUS.md).
+
+- [R4-002: bounded Linux guest execution](docs/experiments/R4-002.md).
 
 ## Non-goals
 
