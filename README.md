@@ -2,7 +2,7 @@
 
 Research project for a data-centric operating environment and, conditionally, a standalone operating system.
 
-**Status: R0 research gate open; R1 trusted storage engineering spike implemented and tested. No bootable OS, security proof or performance claims.**
+**Status: R0 research gate open; R1 storage and R2 authority engineering spikes implemented and tested. No bootable OS, security proof or performance claims.**
 
 ## Project constitution
 
@@ -33,6 +33,8 @@ See [research specification](docs/R0.md) for hypotheses and gates. The first hos
 - [SedravaOS — Архитектура цифрового доверия](book/README.md) (Russian manuscript).
 - [Portability and Sedrava integration roadmap](docs/PORTABILITY-AND-SEDRAVA.md).
 - [R1-001: durable storage experiment](docs/experiments/R1-001.md), including exact reproduction and limitations.
+
+- [R2-001: transactional authority experiment](docs/experiments/R2-001.md), 27 test groups in the trusted host scope.
 
 ## Non-goals
 
