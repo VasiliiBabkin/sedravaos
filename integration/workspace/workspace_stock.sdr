@@ -1,0 +1,13 @@
+app "Stock"
+state stock = 0
+action receive: stock = stock + 1
+action ship: stock = stock - 1
+rule stock >= 0
+rule stock <= 5
+test receipt: receive, receive -> stock == 2
+test shipment: receive, ship -> stock == 0
+screen main:
+    text "Warehouse capacity: 5"
+    value stock
+    button "Receive" -> receive
+    button "Ship" -> ship
