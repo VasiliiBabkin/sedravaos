@@ -36,10 +36,10 @@ fn one(s:&mut UnixStream,db:&str,guest:u32)->Res<()>{
     if len==0||len>MAX{return Err("frame size denied".into())}
     let mut body=vec![0;len];read_deadline(s,&mut body,deadline)?;
     // One frame per connection; subsequent bytes are never dispatched.
-    let (status,answer)=match guest_dispatch(db,&body){Ok(v)=>(0u8,v),Err(_)=>(1,"request denied".into())};
+    let (status,answer)=if body.starts_with(b"SDR"){crate::abi::dispatch(db,&body)}else{match guest_dispatch(db,&body){Ok(v)=>(0u8,v.into_bytes()),Err(_)=>(1,b"request denied".to_vec())}};
     let length=u32::try_from(answer.len()).map_err(|_|"response too large")?;
     s.set_write_timeout(Some(TIME)).map_err(|_|"write timeout setup")?;
-    s.write_all(&[status]).and_then(|_|s.write_all(&length.to_be_bytes())).and_then(|_|s.write_all(answer.as_bytes())).map_err(|_|"response failed".into())
+    s.write_all(&[status]).and_then(|_|s.write_all(&length.to_be_bytes())).and_then(|_|s.write_all(&answer)).map_err(|_|"response failed".into())
 }
 pub fn serve(db:&str,socket:&str,guest:u32)->Res<String>{
     let owner=uid();
