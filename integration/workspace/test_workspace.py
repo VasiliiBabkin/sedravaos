@@ -31,7 +31,11 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
  deps=subprocess.check_output(["ldd",client],text=True)
  assert "not found" not in deps
  for path in re.findall(r"(?:=>\s+|^\s*)(/[^\s]+)\s+\(",deps,re.M):
-  dst=pathlib.Path(root+path);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dst);dst.chmod(0o755)
+  dst=pathlib.Path(root+path);dst.parent.mkdir(parents=True,exist_ok=True)
+  for parent in dst.parents:
+   if parent==pathlib.Path(root):break
+   parent.chmod(0o755)
+  shutil.copyfile(path,dst);dst.chmod(0o755)
  dbdir=d+"/db";os.mkdir(dbdir);os.chown(dbdir,owner,owner);os.chmod(dbdir,0o700)
  db=dbdir+"/data"
  def admin(*args):
