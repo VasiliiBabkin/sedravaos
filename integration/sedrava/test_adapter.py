@@ -1,0 +1,47 @@
+"""Root harness only; broker and adapter run under distinct non-root UIDs."""
+import os,sys,pathlib,tempfile,pwd,grp,subprocess,select,signal,hashlib
+store,adapter=map(lambda x:str(pathlib.Path(x).resolve()),sys.argv[1:])
+assert os.geteuid()==0
+owner,guest=61031,61032
+for u in (owner,guest):
+    for lookup in (pwd.getpwuid,grp.getgrgid):
+        try:lookup(u);raise AssertionError("identity assigned")
+        except KeyError:pass
+    for p in os.listdir("/proc"):
+        if p.isdigit():
+            try:assert os.stat("/proc/"+p).st_uid!=u
+            except FileNotFoundError:pass
+def identity(u):return dict(user=u,group=u,extra_groups=[],umask=0o077)
+def ck(n):print("PASS",n,flush=True)
+with tempfile.TemporaryDirectory(dir="/tmp") as d:
+    os.chmod(d,0o755)
+    for name,mode in (("db",0o700),("ipc",0o711)):
+        path=d+"/"+name;os.mkdir(path);os.chown(path,owner,owner);os.chmod(path,mode)
+    db=d+"/db/data";sock=d+"/ipc/socket"
+    def admin(*a):
+        p=subprocess.run([store,db,*map(str,a)],**identity(owner),capture_output=True,timeout=12)
+        assert p.returncode==0,p.stderr;return p.stdout.decode().strip()
+    def action(a,cap,n,mode="once",obj=1,err=None):
+        rid=hashlib.sha256(str(n).encode()).hexdigest()
+        p=subprocess.run([adapter,sock,str(obj),a,mode],**identity(guest),input=(cap+"\n"+rid+"\n").encode(),capture_output=True,timeout=25)
+        if err:assert p.returncode==1 and p.stderr.decode().strip()==err,(p.returncode,p.stderr)
+        else:assert p.returncode==0,(p.returncode,p.stderr)
+        return p.stdout.decode().strip()
+    admin("init");admin("put",0,1,"int","0",2,"int","2147483648")
+    cap=admin("admin-issue",1,3);readonly=admin("admin-issue",1,1);wide=admin("admin-issue",2,3)
+    p=subprocess.Popen([store,db,"broker",sock,str(guest)],**identity(owner),stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)
+    try:
+        assert select.select([p.stdout],[],[],10)[0] and p.stdout.readline().strip()==b"READY"
+        action("decrement",cap,1,err="Rejected");assert admin("head").split("|")[0]=="1";ck("native invariant rejects before publication")
+        assert action("increment",cap,2)=="COMMITTED|2|1";ck("actual native action persists")
+        assert action("increment",cap,3,"repeat")=="COMMITTED|3|2";assert admin("head").split("|")[0]=="3";ck("exact prepared-frame replay commits once")
+        action("increment",readonly,4,err="NotConfirmed");assert admin("head").split("|")[0]=="3";ck("read-only capability cannot write")
+        action("increment",wide,5,obj=2,err="Configuration");ck("int64 outside Sedrava int32 rejected")
+        action("unknown",cap,6,err="Rejected");assert admin("head").split("|")[0]=="3";ck("unknown action rejected by real runtime")
+        assert action("reset",cap,7)=="COMMITTED|4|0";ck("state restored through native action")
+        admin("admin-revoke",cap);action("increment",cap,8,err="NotConfirmed");assert admin("head").split("|")[0]=="4";ck("revocation enforced")
+        assert admin("integrity")=="ok";ck("database integrity")
+    finally:
+        if p.poll() is None:os.killpg(p.pid,signal.SIGKILL)
+        p.communicate(timeout=10)
+print("9 groups PASS")
