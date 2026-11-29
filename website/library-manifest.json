@@ -72,6 +72,18 @@
     "path": "docs/GUEST-ABI.md"
   },
   {
+    "id": "r4011",
+    "title": "R4-011 · Восстановление запроса Sedrava",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R4-011.md"
+  },
+  {
+    "id": "demo4011",
+    "title": "Практический опыт · Реальный счётчик Sedrava",
+    "kind": "ПРОТОКОЛ",
+    "path": "docs/experiments/R4-011-DEMO.ru.md"
+  },
+  {
     "id": "r4010",
     "title": "R4-010 · Происхождение внутренних копий",
     "kind": "ОТЧЁТ",
