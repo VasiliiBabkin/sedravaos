@@ -32,12 +32,13 @@ static int request(const char *cmd,const char *cap,const char *obj,int want_stat
     close(fd);return ok;
 }
 int main(int argc,char **argv){
-    if(argc==2&&strcmp(argv[1],"spin")==0){for(;;){}}
+    if(argc==2&&strcmp(argv[1],"spin")==0){puts("SPINNING");fflush(stdout);for(;;){}}
+    if(argc!=3)return 1;
     printf("UID %u\n",(unsigned)getuid());fflush(stdout);
     char cap[80];if(!fgets(cap,sizeof cap,stdin))return 1;cap[strcspn(cap,"\n")]=0;if(strlen(cap)!=64)return 1;
     check(getuid()!=0&&geteuid()==getuid(),"non-root identity");
     check(setuid(0)!=0,"privilege escalation rejected");
-    check(blocked_file("/host-marker")&&blocked_file("/etc/passwd")&&blocked_file("/db/data.db"),"host paths not visible");
+    check(blocked_file(argv[1])&&blocked_file(argv[2])&&blocked_file("/etc/passwd"),"host paths not visible");
     int f=open("/probe-write",O_WRONLY|O_CREAT,0600);if(f>=0)close(f);check(f<0,"root filesystem not writable");
     f=open("/work/local",O_WRONLY|O_CREAT,0600);check(f>=0,"private scratch writable");close(f);
     check(blocked_socket(AF_INET)&&blocked_socket(AF_INET6),"IPv4 and IPv6 sockets denied");
