@@ -2,7 +2,7 @@
 
 Research project for a data-centric operating environment and, conditionally, a standalone operating system.
 
-**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (140 cumulative verified groups/tests; 124 rerun and 7 stress phases in R4-007). No bootable OS, security proof or performance claims.**
+**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (148 cumulative verified groups/tests; 132 rerun and 7 stress phases in R4-008). No bootable OS, security proof or performance claims.**
 
 ## Project constitution
 
@@ -53,6 +53,8 @@ See [research specification](docs/R0.md) for hypotheses and gates. The first hos
 - [R4-006: mediated synthetic external effects](docs/experiments/R4-006.md).
 
 - [R4-007: conservative object confidentiality and mediated copy](docs/experiments/R4-007.md).
+
+- [R4-008: schema compatibility gate and label model](docs/experiments/R4-008.md).
 
 ## Non-goals
 
