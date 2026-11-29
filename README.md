@@ -2,7 +2,7 @@
 
 Research project for a data-centric operating environment and, conditionally, a standalone operating system.
 
-**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (167 cumulative completed groups/tests including negative reproductions; 151 rerun and 7 stress phases in R4-010). No bootable OS, security proof or performance claims.**
+**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (181 cumulative completed groups/tests including negative reproductions; 108 rerun and 7 stress phases in R4-011). No bootable OS, security proof or performance claims.**
 
 ## Project constitution
 
@@ -59,6 +59,8 @@ See [research specification](docs/R0.md) for hypotheses and gates. The first hos
 - [R4-009: metadata observer and concurrent flow boundaries](docs/experiments/R4-009.md).
 
 - [R4-010: permanent internal-copy provenance](docs/experiments/R4-010.md).
+
+- [R4-011: durable client recovery and real Sedrava program](docs/experiments/R4-011.md), [execution transcript and reproduction](docs/experiments/R4-011-DEMO.ru.md).
 
 ## Non-goals
 
