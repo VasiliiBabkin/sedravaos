@@ -3,14 +3,14 @@
 Trusted root test orchestrator only, fixed binaries and synthetic objects.
 No public service, permanent accounts, or arbitrary guest code.
 """
-import os,sys,pathlib,tempfile,pwd,grp,subprocess,select,signal,shutil,re,uuid,hashlib
+import os,sys,pathlib,tempfile,pwd,grp,subprocess,select,signal,shutil,re,uuid,hashlib,time
 store,client=map(lambda p:str(pathlib.Path(p).resolve()),sys.argv[1:3])
 interactive=sys.argv[3:]==["--interactive"]
 assert len(sys.argv)==3 or interactive
 assert os.geteuid()==0
 owner=61061
-guests={"counter":61062,"stock":61063}
-for u in [owner,*guests.values()]:
+guests={"counter":None,"stock":None}
+for u in [owner]:
  for lookup in (pwd.getpwuid,grp.getgrgid):
   try:lookup(u);raise AssertionError("identity assigned")
   except KeyError:pass
@@ -46,12 +46,26 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
  admin("init");admin("put",0,1,"int","0",2,"int","0")
  caps={name:admin("admin-issue",i,7) for i,name in enumerate(guests,1)}
  read_only=admin("admin-issue",2,1)
- brokers=[];dirs={};units=[]
+ brokers=[];dirs={};units=[];anchors={};users={}
  def value(i):
   g,r=map(int,admin("head").split("|"));v=admin("read",r,i)
   return g,int(bytes.fromhex(v.split("|")[1]).decode())
  def start(name):
-  u=guests[name];ipc=d+"/"+name+"-ipc";slots=d+"/"+name+"-slots"
+  # Reserve one systemd dynamic identity for the lifetime of this lab session.
+  user="slab"+uuid.uuid4().hex[:12];anchor="sedra-lab-"+uuid.uuid4().hex[:12]
+  try:pwd.getpwnam(user);raise AssertionError("identity collision")
+  except KeyError:pass
+  anchors[name]=anchor;users[name]=user
+  p=subprocess.run(["systemd-run","--quiet","--collect","--unit="+anchor,"-p","DynamicUser=yes","-p","User="+user,"-p","PrivateNetwork=yes","-p","NoNewPrivileges=yes","-p","CapabilityBoundingSet=","-p","ProtectSystem=strict","-p","ProtectHome=yes","-p","PrivateDevices=yes","-p","RuntimeMaxSec=900s","/usr/bin/sleep","890"],capture_output=True,timeout=10)
+  assert p.returncode==0,p.stderr[:300]
+  for _ in range(40):
+   try:
+    rec=pwd.getpwnam(user);group=grp.getgrnam(user);break
+   except KeyError:time.sleep(.1)
+  else:raise AssertionError("dynamic identity not ready")
+  u=rec.pw_uid;assert u>=61184 and u<=65519 and rec.pw_gid==u and group.gr_gid==u and u not in guests.values()
+  guests[name]=u
+  ipc=d+"/"+name+"-ipc";slots=d+"/"+name+"-slots"
   for p,mode,uid in ((ipc,0o711,owner),(slots,0o700,u)):
    os.mkdir(p);os.chown(p,uid,uid);os.chmod(p,mode)
   dirs[name]=(ipc,slots)
@@ -59,11 +73,12 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
   brokers.append(p)
   assert select.select([p.stdout],[],[],10)[0] and p.stdout.readline().strip()==b"READY"
  def invoke(name,*args,cap=None,err=None,app=None,slot=None,request=None):
-  u=guests[name];ipc,slots=dirs[name];unit="sedra-lab-"+uuid.uuid4().hex[:12];units.append(unit)
+  u=guests[name];assert subprocess.run(["systemctl","is-active","--quiet",anchors[name]],timeout=5).returncode==0 and pwd.getpwnam(users[name]).pw_uid==u
+  ipc,slots=dirs[name];unit="sedra-lab-"+uuid.uuid4().hex[:12];units.append(unit)
   if slot is not None:
    target=slots+"/"+slot
    if not os.path.exists(target):os.mkdir(target,0o700);os.chown(target,u,u)
-  props=["User="+str(u),"Group="+str(u),"RootDirectory="+root,"BindReadOnlyPaths="+ipc+":/ipc","BindPaths="+slots+":/slots","ReadWritePaths=/slots","PrivateNetwork=yes","RestrictAddressFamilies=AF_UNIX","NoNewPrivileges=yes","CapabilityBoundingSet=","PrivateDevices=yes","ProtectSystem=strict","ProtectHome=yes","RestrictNamespaces=yes","SystemCallFilter=~@mount @raw-io @reboot @swap @debug","MemoryMax=256M","TasksMax=8","CPUQuota=50%","RuntimeMaxSec=15s","LimitNOFILE=32","LimitAS=256M","UMask=0077","KillMode=control-group"]
+  props=["DynamicUser=yes","User="+users[name],"RootDirectory="+root,"BindReadOnlyPaths="+ipc+":/ipc","BindPaths="+slots+":/slots","ReadWritePaths=/slots","PrivateNetwork=yes","RestrictAddressFamilies=AF_UNIX","NoNewPrivileges=yes","CapabilityBoundingSet=","PrivateDevices=yes","ProtectSystem=strict","ProtectHome=yes","RestrictNamespaces=yes","SystemCallFilter=~@mount @raw-io @reboot @swap @debug","MemoryMax=256M","TasksMax=8","CPUQuota=50%","RuntimeMaxSec=15s","LimitNOFILE=32","LimitAS=256M","UMask=0077","KillMode=control-group"]
   cmd=["systemd-run","--quiet","--wait","--collect","--pipe","--unit="+unit,*[x for p in props for x in ("-p",p)],"/workspace"]
   if args==("catalog",):cmd+=["catalog"];data=b""
   else:
@@ -137,4 +152,5 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
  finally:
   for p in brokers:stop(p)
   for u in units:subprocess.run(["systemctl","stop",u],capture_output=True,timeout=10)
+  for u in anchors.values():subprocess.run(["systemctl","stop",u],capture_output=True,timeout=10)
 print("11 groups PASS")
