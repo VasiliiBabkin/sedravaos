@@ -1,0 +1,98 @@
+[
+  {
+    "id": "book1",
+    "title": "Глава 1 · Зачем переосмыслять ОС",
+    "kind": "РУКОПИСЬ",
+    "path": "book/manuscript/01-why.md"
+  },
+  {
+    "id": "book4",
+    "title": "Глава 4 · Транзакции и восстановление",
+    "kind": "РУКОПИСЬ",
+    "path": "book/manuscript/04-transactions.md"
+  },
+  {
+    "id": "book5",
+    "title": "Глава 5 · Полномочия",
+    "kind": "РУКОПИСЬ",
+    "path": "book/manuscript/05-authority.md"
+  },
+  {
+    "id": "toc",
+    "title": "Оглавление книги",
+    "kind": "РУКОПИСЬ",
+    "path": "book/README.md"
+  },
+  {
+    "id": "constitution",
+    "title": "Конституция проекта",
+    "kind": "ПРИНЦИПЫ",
+    "path": "CONSTITUTION.md"
+  },
+  {
+    "id": "r0",
+    "title": "Спецификация R0",
+    "kind": "СПЕЦИФИКАЦИЯ",
+    "path": "docs/R0.md"
+  },
+  {
+    "id": "security",
+    "title": "Архитектура безопасности",
+    "kind": "СПЕЦИФИКАЦИЯ",
+    "path": "docs/SECURITY-ARCHITECTURE.md"
+  },
+  {
+    "id": "portability",
+    "title": "Аппаратные платформы и Sedrava",
+    "kind": "ПЛАН",
+    "path": "docs/PORTABILITY-AND-SEDRAVA.md"
+  },
+  {
+    "id": "status",
+    "title": "Текущее состояние и план",
+    "kind": "ПЛАН",
+    "path": "docs/STATUS.md"
+  },
+  {
+    "id": "r1002",
+    "title": "R1-002 · Встроенное хранилище и восстановление",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R1-002.md"
+  },
+  {
+    "id": "r2003",
+    "title": "R2-003 · Усиление полномочий",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R2-003.md"
+  },
+  {
+    "id": "r2002",
+    "title": "R2-002 · Стресс-аудит",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R2-002.md"
+  },
+  {
+    "id": "baseline",
+    "title": "R2-002 · Отрицательный результат",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R2-002-baseline.md"
+  },
+  {
+    "id": "r2001",
+    "title": "R2-001 · Полномочия",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R2-001.md"
+  },
+  {
+    "id": "r1001",
+    "title": "R1-001 · Хранилище",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R1-001.md"
+  },
+  {
+    "id": "r0003",
+    "title": "R0-003 · Конкурентные операции",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R0-003.md"
+  }
+]
