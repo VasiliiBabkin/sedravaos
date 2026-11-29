@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 // R1 engineering spike: trusted CLI, not a capability boundary.
-use std::{collections::HashSet, env, io::{self, BufRead, BufReader, Write}, process::{Command, Stdio}};
+use std::{collections::HashSet, env, io::{self, BufRead, BufReader, Read, Write}, process::{Command, Stdio}};
 type Res<T> = Result<T, String>;
 const SCHEMA: &str = "
 PRAGMA foreign_keys=ON;
@@ -10,6 +10,12 @@ CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY AUTOINCREMENT, object
 CREATE TABLE IF NOT EXISTS roots(id INTEGER PRIMARY KEY AUTOINCREMENT, parent INTEGER REFERENCES roots(id));
 CREATE TABLE IF NOT EXISTS entries(root INTEGER REFERENCES roots(id), object_id INTEGER REFERENCES objects(id), version INTEGER NOT NULL, PRIMARY KEY(root,object_id), FOREIGN KEY(version,object_id) REFERENCES versions(id,object_id)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS state(singleton INTEGER PRIMARY KEY CHECK(singleton=1), generation INTEGER NOT NULL CHECK(generation>=0), root INTEGER NOT NULL REFERENCES roots(id));
+CREATE TABLE IF NOT EXISTS caps(token TEXT PRIMARY KEY NOT NULL, object_id INTEGER NOT NULL REFERENCES objects(id), rights INTEGER NOT NULL CHECK(rights BETWEEN 1 AND 15), parent TEXT REFERENCES caps(token), revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN(0,1)));
+CREATE TABLE IF NOT EXISTS authority_events(seq INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL CHECK(action IN('write','revoke')), cap TEXT NOT NULL REFERENCES caps(token));
+CREATE VIEW IF NOT EXISTS live_caps AS WITH RECURSIVE live(token,object_id,rights) AS (
+ SELECT token,object_id,rights FROM caps WHERE parent IS NULL AND revoked=0
+ UNION ALL SELECT c.token,c.object_id,c.rights FROM caps c JOIN live p ON c.parent=p.token WHERE c.revoked=0 AND c.object_id=p.object_id AND (c.rights & p.rights)=c.rights
+) SELECT * FROM live;
 INSERT INTO roots(id,parent) SELECT 1,NULL WHERE NOT EXISTS(SELECT 1 FROM state);
 INSERT OR IGNORE INTO state VALUES(1,0,1);
 COMMIT;";
@@ -49,25 +55,61 @@ fn execute(db:&str,sql:&str,paused:bool)->Res<String>{
 fn begin(expected:i64)->String{
     format!("BEGIN IMMEDIATE;\n{GUARD}INSERT INTO guard SELECT CASE WHEN generation={expected} AND generation<9223372036854775807 THEN 1 ELSE 0 END FROM state WHERE singleton=1;\nINSERT INTO guard VALUES((SELECT count(*) FROM state));\n")
 }
-fn put(db:&str,args:&[String],paused:bool)->Res<String>{
-    if args.len()<4 || (args.len()-1)%3!=0 || args.len()>97 {return Err("put GEN ID KIND VALUE [ID KIND VALUE ...]".into())}
+fn put(db:&str,args:&[String],paused:bool,guarded:bool)->Res<String>{
+    let width=if guarded {4} else {3};
+    if args.len()<1+width || (args.len()-1)%width!=0 || args.len()>1+32*width {return Err("put GEN ID KIND VALUE [ID KIND VALUE ...]".into())}
     let expected=num(&args[0])?;
     let mut changes=Vec::new();let mut seen=HashSet::new();
-    for ch in args[1..].chunks_exact(3) {
+    for ch in args[1..].chunks_exact(width) {
         let id=num(&ch[0])?;if id==0||!seen.insert(id){return Err("invalid or duplicate object id".into())}
         let kind=ch[1].as_str();let val=&ch[2];
         if val.len()>65536 {return Err("value too large".into())}
         let normalized=match kind {"text"=>val.clone(),"int"=>val.parse::<i64>().map_err(|_|"invalid int")?.to_string(),_=>return Err("unknown kind".into())};
-        changes.push((id,kind,hex(&normalized)));
+        let cap=if guarded {Some(token(&ch[3])?)} else {None};
+        changes.push((id,kind,hex(&normalized),cap));
     }
     let mut sql=begin(expected);
     sql.push_str("INSERT INTO roots(parent) SELECT root FROM state; CREATE TEMP TABLE target(root INTEGER); INSERT INTO target VALUES(last_insert_rowid()); INSERT INTO entries SELECT (SELECT root FROM target),object_id,version FROM entries WHERE root=(SELECT root FROM state);\n");
-    for (id,kind,value) in changes {
+    for (id,kind,value,cap) in changes {
+        if let Some(t)=cap {sql.push_str(&auth(&t,id,2));sql.push_str(&format!("INSERT INTO authority_events(action,cap) VALUES('write','{t}');\n"));}
         sql.push_str(&format!("INSERT OR IGNORE INTO objects VALUES({id},'{kind}'); INSERT INTO guard SELECT CASE WHEN kind='{kind}' THEN 1 ELSE 0 END FROM objects WHERE id={id}; INSERT INTO versions(object_id,payload) VALUES({id},X'{value}'); INSERT OR REPLACE INTO entries VALUES((SELECT root FROM target),{id},last_insert_rowid());\n"));
     }
     sql.push_str("UPDATE state SET root=(SELECT root FROM target),generation=generation+1;\n");
     if !paused {sql.push_str("COMMIT;\n");}
     execute(db,&sql,paused)
+}
+// R=1 W=2 HISTORY=4 DELEGATE=8. The trusted CLI is NOT a sandbox.
+fn token(s:&str)->Res<String>{
+    if s.len()!=64 || !s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)){return Err("invalid capability".into())}
+    Ok(s.to_owned())
+}
+fn fresh()->Res<String>{
+    let mut b=[0u8;32];
+    std::fs::File::open("/dev/urandom").and_then(|mut f|f.read_exact(&mut b)).map_err(|e|e.to_string())?;
+    Ok(b.iter().map(|x|format!("{x:02x}")).collect())
+}
+fn mask(s:&str)->Res<i64>{let m=num(s)?;if !(1..=15).contains(&m){return Err("invalid rights mask".into())}Ok(m)}
+fn auth(t:&str,id:i64,m:i64)->String{
+    format!("INSERT INTO guard VALUES((SELECT count(*) FROM live_caps WHERE token='{t}' AND object_id={id} AND (rights & {m})={m}));\n")
+}
+fn issue(db:&str,id:i64,m:i64)->Res<String>{
+    let t=fresh()?;
+    execute(db,&format!("BEGIN IMMEDIATE; INSERT INTO caps(token,object_id,rights) VALUES('{t}',{id},{m}); COMMIT;"),false)?;
+    Ok(format!("{t}\n"))
+}
+fn delegate(db:&str,p:&str,m:i64)->Res<String>{
+    let p=token(p)?; let t=fresh()?;
+    execute(db,&format!("BEGIN IMMEDIATE; {GUARD} INSERT INTO guard VALUES((SELECT count(*) FROM live_caps WHERE token='{p}' AND (rights & 8)=8 AND (rights & {m})={m})); INSERT INTO caps(token,object_id,rights,parent) SELECT '{t}',object_id,{m},token FROM live_caps WHERE token='{p}'; COMMIT;"),false)?;
+    Ok(format!("{t}\n"))
+}
+fn revoke(db:&str,t:&str)->Res<String>{
+    let t=token(t)?;
+    execute(db,&format!("BEGIN IMMEDIATE; {GUARD} INSERT INTO guard VALUES((SELECT count(*) FROM caps WHERE token='{t}' AND revoked=0)); UPDATE caps SET revoked=1 WHERE token='{t}'; INSERT INTO authority_events(action,cap) VALUES('revoke','{t}'); COMMIT;"),false)
+}
+fn cap_read(db:&str,t:&str,id:i64,root:Option<i64>)->Res<String>{
+    let t=token(t)?;
+    let (selector,m)=match root {Some(r)=>(r.to_string(),5),None=>("(SELECT root FROM state)".into(),1)};
+    execute(db,&format!("BEGIN IMMEDIATE; {GUARD} {} INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root={selector} AND object_id={id})); SELECT o.kind,hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version JOIN objects o ON o.id=e.object_id WHERE e.root={selector} AND e.object_id={id}; COMMIT;",auth(&t,id,m)),false)
 }
 fn run()->Res<String>{
     let a:Vec<String>=env::args().skip(1).collect(); if a.len()<2{return Err("store DB COMMAND [ARGS]".into())}
@@ -76,8 +118,14 @@ fn run()->Res<String>{
     match cmd {
       "init" if p.is_empty()=>execute(db,SCHEMA,false),
       "head" if p.is_empty()=>execute(db,"SELECT generation,root FROM state;",false),
-      "put"=>put(db,p,false),
-      "test-pause-put"=>put(db,p,true),
+      "put"=>put(db,p,false,false),
+      "cap-put"=>put(db,p,false,true),
+      "admin-issue" if p.len()==2=>issue(db,num(&p[0])?,mask(&p[1])?),
+      "cap-delegate" if p.len()==2=>delegate(db,&p[0],mask(&p[1])?),
+      "admin-revoke" if p.len()==1=>revoke(db,&p[0]),
+      "cap-read" if p.len()==2=>cap_read(db,&p[0],num(&p[1])?,None),
+      "cap-history" if p.len()==3=>cap_read(db,&p[0],num(&p[1])?,Some(num(&p[2])?)),
+      "test-pause-put"=>put(db,p,true,false),
       "checkout" if p.len()==2=>{let gen=num(&p[0])?;let root=num(&p[1])?;execute(db,&format!("{}INSERT INTO guard VALUES((SELECT count(*) FROM roots WHERE id={root}));UPDATE state SET root={root},generation=generation+1;COMMIT;",begin(gen)),false)},
       "read" if p.len()==2=>{let root=num(&p[0])?;let id=num(&p[1])?;execute(db,&format!("{GUARD}INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root={root} AND object_id={id}));SELECT o.kind,hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version JOIN objects o ON o.id=e.object_id WHERE e.root={root} AND e.object_id={id};"),false)},
       "integrity" if p.is_empty()=>execute(db,"PRAGMA integrity_check; PRAGMA foreign_key_check;",false),
