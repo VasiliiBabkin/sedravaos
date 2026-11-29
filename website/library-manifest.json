@@ -24,6 +24,12 @@
     "path": "book/manuscript/07-execution.md"
   },
   {
+    "id": "book8",
+    "title": "Глава 8 · ИИ-агенты и внешние эффекты",
+    "kind": "РУКОПИСЬ",
+    "path": "book/manuscript/08-effects.md"
+  },
+  {
     "id": "toc",
     "title": "Оглавление книги",
     "kind": "РУКОПИСЬ",
@@ -64,6 +70,12 @@
     "title": "SDR1 · Интерфейс приложений",
     "kind": "СПЕЦИФИКАЦИЯ",
     "path": "docs/GUEST-ABI.md"
+  },
+  {
+    "id": "r4006",
+    "title": "R4-006 · Контролируемые внешние эффекты",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R4-006.md"
   },
   {
     "id": "r4005",
