@@ -1,5 +1,5 @@
 """Root harness only; broker and adapter run under distinct non-root UIDs."""
-import os,sys,pathlib,tempfile,pwd,grp,subprocess,select,signal,hashlib
+import os,sys,pathlib,tempfile,pwd,grp,subprocess,select,signal,hashlib,random,concurrent.futures
 store,adapter=map(lambda x:str(pathlib.Path(x).resolve()),sys.argv[1:])
 assert os.geteuid()==0
 owner,guest=61031,61032
@@ -40,10 +40,31 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
         action("increment",maximum,9,obj=3,err="Rejected");assert admin("head").split("|")[0]=="3";ck("native int32 overflow rejected")
         action("unknown",cap,6,err="Rejected");assert admin("head").split("|")[0]=="3";ck("unknown action rejected by real runtime")
         assert action("reset",cap,7)=="COMMITTED|4|0";assert admin("read",admin("head").split("|")[1],1)=="int|30";ck("state restored through native action")
-        admin("admin-revoke",cap);action("increment",cap,8,err="NotConfirmed");assert admin("head").split("|")[0]=="4";ck("revocation enforced")
+        rng=random.Random(20261129);value=0;generation=4
+        for i in range(100):
+            a=rng.choice(["increment","decrement","reset"])
+            if a=="decrement" and value==0:
+                action(a,cap,100+i,err="Rejected")
+            else:
+                value=0 if a=="reset" else value+(1 if a=="increment" else -1);generation+=1
+                assert action(a,cap,100+i)==f"COMMITTED|{generation}|{value}"
+            gg,rr=admin("head").split("|");assert int(gg)==generation and admin("read",rr,1)=="int|"+str(value).encode().hex().upper()
+        ck("100 generated native actions match independent oracle")
+        def competing(i):
+            rid=hashlib.sha256(str(1000+i).encode()).hexdigest()
+            q=subprocess.run([adapter,sock,"1","increment","once"],**identity(guest),input=(cap+"\n"+rid+"\n").encode(),capture_output=True,timeout=25)
+            assert q.returncode==0 or (q.returncode==1 and q.stderr.strip()==b"NotConfirmed"),q.stderr
+            return q.returncode==0
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+            successes=sum(pool.map(competing,range(32)))
+        assert 1<=successes<=32
+        gg,rr=admin("head").split("|");assert int(gg)==generation+successes and admin("read",rr,1)=="int|"+str(value+successes).encode().hex().upper()
+        print(f"PASS 32 concurrent actions; {successes} committed, {32-successes} not confirmed",flush=True)
+        generation+=successes
+        admin("admin-revoke",cap);action("increment",cap,8,err="NotConfirmed");assert int(admin("head").split("|")[0])==generation;ck("revocation enforced")
         assert admin("integrity")=="ok";ck("database integrity")
     finally:
         if p.poll() is None:os.killpg(p.pid,signal.SIGKILL)
         p.communicate(timeout=10)
     action("increment",readonly,10,err="Unknown");ck("disconnected broker gives unknown, not rollback")
-print("11 groups PASS")
+print("13 groups PASS")
