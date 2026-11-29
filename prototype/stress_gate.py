@@ -1,4 +1,4 @@
-import os,sys,subprocess,sqlite3,tempfile,pathlib,random,time,signal,select,statistics,json
+import hashlib, os,sys,subprocess,sqlite3,tempfile,pathlib,random,time,signal,select,statistics,json
 from concurrent.futures import ThreadPoolExecutor
 EXE=os.fsencode(str(pathlib.Path(sys.argv[1]).resolve()))
 R=random.Random(20261129)
@@ -101,7 +101,7 @@ def races(d):
                 v=pool.submit(invoke,db,"admin-revoke",t);w=pool.submit(invoke,db,"cap-put",g,1,"text","race",t)
             w=w.result();v=v.result();assert v.returncode==0 and w.returncode in (0,1)
             with sqlite3.connect(db) as c:
-                events=[x[0] for x in c.execute("SELECT e.action FROM authority_events e JOIN caps c ON e.cap_id=c.id WHERE c.token=? ORDER BY e.seq",(t,))]
+                events=[x[0] for x in c.execute("SELECT e.action FROM authority_events e JOIN caps c ON e.cap_id=c.id WHERE c.token=? ORDER BY e.seq",(hashlib.sha256(t.encode()).hexdigest(),))]
             assert events==(["write","revoke"] if w.returncode==0 else ["revoke"])
             assert head(db)[0]==g+(w.returncode==0)
             write_wins+=w.returncode==0;revoke_wins+=w.returncode==1
