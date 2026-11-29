@@ -52,6 +52,19 @@ pub fn dispatch(db:&str,body:&[u8])->(u8,Vec<u8>){
  // or an I/O error can leave an unknown outcome. Never return internal errors.
  match decode(body){Err(Error::Invalid)=>(1,vec![]),Err(Error::Unsupported)=>(2,vec![]),Ok(req)=>match run(db,req){Ok(v)=>(0,v),Err(_)=>(3,vec![])}}
 }
+// Separate observer profile; no generation, history, writes or delegation.
+pub fn observe(db:&str,body:&[u8])->(u8,Vec<u8>){
+ if body.len()!=45||!body.starts_with(b"SDR1\x04"){return (1,vec![])}
+ let result=(||->Res<Vec<u8>>{
+  let mut c=Cursor{bytes:body,pos:5};
+  let id=c.positive().map_err(|_|"invalid id")?;
+  let cap=c.handle().map_err(|_|"invalid handle")?;
+  let raw=crate::cap_read(db,&cap,id,None)?;
+  let typed=value_response(&format!("0|{raw}"))?;
+  let mut out=vec![3];out.extend_from_slice(&typed[9..]);Ok(out)
+ })();
+ match result{Ok(v)=>(0,v),Err(_)=>(3,vec![])}
+}
 #[cfg(test)]
 mod tests{
  use super::*;
