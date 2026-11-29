@@ -238,7 +238,9 @@ fn run()->Res<String>{
     // File path and DB ownership are trusted administrative inputs in this spike.
     match cmd {
       #[cfg(target_os="linux")]
-      "broker" if p.len()==2=>broker::serve(db,&p[0],p[1].parse::<u32>().map_err(|_|"invalid uid")?),
+      "broker" if p.len()==2=>broker::serve(db,&p[0],p[1].parse::<u32>().map_err(|_|"invalid uid")?,false),
+      #[cfg(target_os="linux")]
+      "broker-observe" if p.len()==2=>broker::serve(db,&p[0],p[1].parse::<u32>().map_err(|_|"invalid uid")?,true),
       #[cfg(target_os="linux")]
       "admin-effect-init" if p.is_empty()=>effects::init(db),
       #[cfg(target_os="linux")]
