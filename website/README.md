@@ -14,3 +14,7 @@ Verification: node --check lab.js; node test_lab.mjs lab.js library.json. 9 grou
 ## Publication 002
 
 Published 2026-11-29 from commit 1377f959fe0f81725b74d10bdfa7fe2ada0815da. Gateway job job_01M8K60K6S000JY5Q2N6NHVBEX exit 0. Deterministic library rebuild matched Git; four HTTPS resources returned 200; public index and JSON hashes matched; 9 contract test groups passed again using public assets. Prior index and library retained in a private rollback directory. No service configuration changes.
+
+## Publication 003 — R4-001
+
+2026-11-29. Publication source commit f38e33caf8c453d2dc1b20800d4d0310fe49d6bb. Library now 18 source snapshots, four pedagogical experiments (new broker UID/capability distinction), latest metrics 57 ordinary groups and 7 stress phases. Gateway job job_01M8K85B27005RK2YDT44EWTKJ exit 0. Rebuilt catalog byte-identical; 10/10 contract groups before deployment and on public assets; four HTTPS resources returned 200. Public HTML a427ba376022e623644eed7ec3d865ce208a3120, JS 63548e5c816defe27f9d8b3135b7a19625c1fdaf, library 5149066106bfc1ef9b658aaf7a0faaea2e41fddd. Previous files saved privately for rollback. No live broker or public code execution, no changes to service configuration. Real browser/mobile visual audit remains pending.
