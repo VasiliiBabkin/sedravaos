@@ -10,8 +10,8 @@ CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY AUTOINCREMENT, object
 CREATE TABLE IF NOT EXISTS roots(id INTEGER PRIMARY KEY AUTOINCREMENT, parent INTEGER REFERENCES roots(id));
 CREATE TABLE IF NOT EXISTS entries(root INTEGER REFERENCES roots(id), object_id INTEGER REFERENCES objects(id), version INTEGER NOT NULL, PRIMARY KEY(root,object_id), FOREIGN KEY(version,object_id) REFERENCES versions(id,object_id)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS state(singleton INTEGER PRIMARY KEY CHECK(singleton=1), generation INTEGER NOT NULL CHECK(generation>=0), root INTEGER NOT NULL REFERENCES roots(id));
-CREATE TABLE IF NOT EXISTS caps(token TEXT PRIMARY KEY NOT NULL, object_id INTEGER NOT NULL REFERENCES objects(id), rights INTEGER NOT NULL CHECK(rights BETWEEN 1 AND 15), parent TEXT REFERENCES caps(token), revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN(0,1)));
-CREATE TABLE IF NOT EXISTS authority_events(seq INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL CHECK(action IN('write','revoke')), cap TEXT NOT NULL REFERENCES caps(token));
+CREATE TABLE IF NOT EXISTS caps(id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE NOT NULL, object_id INTEGER NOT NULL REFERENCES objects(id), rights INTEGER NOT NULL CHECK(rights BETWEEN 1 AND 15), parent TEXT REFERENCES caps(token), revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN(0,1)));
+CREATE TABLE IF NOT EXISTS authority_events(seq INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL CHECK(action IN('write','revoke')), cap_id INTEGER NOT NULL REFERENCES caps(id));
 CREATE VIEW IF NOT EXISTS live_caps AS WITH RECURSIVE live(token,object_id,rights) AS (
  SELECT token,object_id,rights FROM caps WHERE parent IS NULL AND revoked=0
  UNION ALL SELECT c.token,c.object_id,c.rights FROM caps c JOIN live p ON c.parent=p.token WHERE c.revoked=0 AND c.object_id=p.object_id AND (c.rights & p.rights)=c.rights
@@ -71,7 +71,7 @@ fn put(db:&str,args:&[String],paused:bool,guarded:bool)->Res<String>{
     let mut sql=begin(expected);
     sql.push_str("INSERT INTO roots(parent) SELECT root FROM state; CREATE TEMP TABLE target(root INTEGER); INSERT INTO target VALUES(last_insert_rowid()); INSERT INTO entries SELECT (SELECT root FROM target),object_id,version FROM entries WHERE root=(SELECT root FROM state);\n");
     for (id,kind,value,cap) in changes {
-        if let Some(t)=cap {sql.push_str(&auth(&t,id,2));sql.push_str(&format!("INSERT INTO authority_events(action,cap) VALUES('write','{t}');\n"));}
+        if let Some(t)=cap {sql.push_str(&auth(&t,id,2));sql.push_str(&format!("INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root=(SELECT root FROM state) AND object_id={id})); INSERT INTO authority_events(action,cap_id) SELECT 'write',id FROM caps WHERE token='{t}';\n"));}
         sql.push_str(&format!("INSERT OR IGNORE INTO objects VALUES({id},'{kind}'); INSERT INTO guard SELECT CASE WHEN kind='{kind}' THEN 1 ELSE 0 END FROM objects WHERE id={id}; INSERT INTO versions(object_id,payload) VALUES({id},X'{value}'); INSERT OR REPLACE INTO entries VALUES((SELECT root FROM target),{id},last_insert_rowid());\n"));
     }
     sql.push_str("UPDATE state SET root=(SELECT root FROM target),generation=generation+1;\n");
@@ -104,7 +104,7 @@ fn delegate(db:&str,p:&str,m:i64)->Res<String>{
 }
 fn revoke(db:&str,t:&str)->Res<String>{
     let t=token(t)?;
-    execute(db,&format!("BEGIN IMMEDIATE; {GUARD} INSERT INTO guard VALUES((SELECT count(*) FROM caps WHERE token='{t}' AND revoked=0)); UPDATE caps SET revoked=1 WHERE token='{t}'; INSERT INTO authority_events(action,cap) VALUES('revoke','{t}'); COMMIT;"),false)
+    execute(db,&format!("BEGIN IMMEDIATE; {GUARD} INSERT INTO guard VALUES((SELECT count(*) FROM caps WHERE token='{t}' AND revoked=0)); UPDATE caps SET revoked=1 WHERE token='{t}'; INSERT INTO authority_events(action,cap_id) SELECT 'revoke',id FROM caps WHERE token='{t}'; COMMIT;"),false)
 }
 fn cap_read(db:&str,t:&str,id:i64,root:Option<i64>)->Res<String>{
     let t=token(t)?;
