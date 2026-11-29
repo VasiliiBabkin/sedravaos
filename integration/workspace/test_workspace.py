@@ -1,0 +1,101 @@
+"""R5-001: actual native Sedrava workspace inside two disposable Linux sandboxes.
+
+Trusted root test orchestrator only, fixed binaries and synthetic objects.
+No public service, permanent accounts, or arbitrary guest code.
+"""
+import os,sys,pathlib,tempfile,pwd,grp,subprocess,select,signal,shutil,re,uuid,hashlib
+store,client=map(lambda p:str(pathlib.Path(p).resolve()),sys.argv[1:])
+assert os.geteuid()==0
+owner=61061
+guests={"counter":61062,"stock":61063}
+for u in [owner,*guests.values()]:
+ for lookup in (pwd.getpwuid,grp.getgrgid):
+  try:lookup(u);raise AssertionError("identity assigned")
+  except KeyError:pass
+ for p in os.listdir("/proc"):
+  if p.isdigit():
+   try:assert os.stat("/proc/"+p).st_uid!=u
+   except FileNotFoundError:pass
+def identity(u):return dict(user=u,group=u,extra_groups=[],umask=0o077)
+def ck(s):print("PASS",s,flush=True)
+def stop(p):
+ if p.poll() is None:os.killpg(p.pid,signal.SIGKILL)
+ p.communicate(timeout=10)
+with tempfile.TemporaryDirectory(dir="/tmp") as d:
+ os.chmod(d,0o755)
+ root=d+"/root";os.mkdir(root);os.chmod(root,0o755)
+ # Copy only the trusted, precompiled executable and resolved dynamic libraries.
+ for name in ("ipc","slots","dev","proc","sys","tmp","var","run","home","etc"):
+  os.mkdir(root+"/"+name);os.chmod(root+"/"+name,0o755)
+ shutil.copyfile(client,root+"/workspace");os.chmod(root+"/workspace",0o755)
+ deps=subprocess.check_output(["ldd",client],text=True)
+ assert "not found" not in deps
+ for path in re.findall(r"(?:=>\s+|^\s*)(/[^\s]+)\s+\(",deps,re.M):
+  dst=pathlib.Path(root+path);dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,dst);dst.chmod(0o755)
+ dbdir=d+"/db";os.mkdir(dbdir);os.chown(dbdir,owner,owner);os.chmod(dbdir,0o700)
+ db=dbdir+"/data"
+ def admin(*args):
+  p=subprocess.run([store,db,*map(str,args)],**identity(owner),capture_output=True,timeout=15)
+  assert p.returncode==0,(args[0],p.stderr[:150]);return p.stdout.decode().strip()
+ admin("init");admin("put",0,1,"int","0",2,"int","0")
+ caps={name:admin("admin-issue",i,7) for i,name in enumerate(guests,1)}
+ read_only=admin("admin-issue",2,1)
+ brokers=[];dirs={};units=[]
+ def value(i):
+  g,r=map(int,admin("head").split("|"));v=admin("read",r,i)
+  return g,int(bytes.fromhex(v.split("|")[1]).decode())
+ def start(name):
+  u=guests[name];ipc=d+"/"+name+"-ipc";slots=d+"/"+name+"-slots"
+  for p,mode,uid in ((ipc,0o711,owner),(slots,0o700,u)):
+   os.mkdir(p);os.chown(p,uid,uid);os.chmod(p,mode)
+  dirs[name]=(ipc,slots)
+  p=subprocess.Popen([store,db,"broker",ipc+"/broker.sock",str(u)],**identity(owner),stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)
+  brokers.append(p)
+  assert select.select([p.stdout],[],[],10)[0] and p.stdout.readline().strip()==b"READY"
+ def invoke(name,*args,cap=None,err=None,app=None,slot=None,request=None):
+  u=guests[name];ipc,slots=dirs[name];unit="sedra-lab-"+uuid.uuid4().hex[:12];units.append(unit)
+  if slot is not None:
+   target=slots+"/"+slot
+   if not os.path.exists(target):os.mkdir(target,0o700);os.chown(target,u,u)
+  props=["User="+str(u),"Group="+str(u),"RootDirectory="+root,"BindReadOnlyPaths="+ipc+":/ipc","BindPaths="+slots+":/slots","ReadWritePaths=/slots","PrivateNetwork=yes","RestrictAddressFamilies=AF_UNIX","NoNewPrivileges=yes","CapabilityBoundingSet=","PrivateDevices=yes","ProtectSystem=strict","ProtectHome=yes","RestrictNamespaces=yes","SystemCallFilter=~@mount @raw-io @reboot @swap @debug","MemoryMax=256M","TasksMax=8","CPUQuota=50%","RuntimeMaxSec=15s","LimitNOFILE=32","LimitAS=256M","UMask=0077","KillMode=control-group"]
+  cmd=["systemd-run","--quiet","--wait","--collect","--pipe","--unit="+unit,*[x for p in props for x in ("-p",p)],"/workspace"]
+  if args==("catalog",):cmd+=["catalog"];data=b""
+  else:
+   cmd+=["/ipc/broker.sock",app or name,*args]
+   data=((caps[name] if cap is None else cap)+"\n").encode()
+   if request is not None:data+=(hashlib.sha256(request.encode()).hexdigest()+"\n").encode()
+  try:p=subprocess.run(cmd,input=data,capture_output=True,timeout=25)
+  finally:subprocess.run(["systemctl","stop",unit],capture_output=True,timeout=10)
+  if err:assert p.returncode!=0 and err in p.stderr.decode(),(args,p.returncode,p.stderr[:500])
+  else:assert p.returncode==0,(args,p.returncode,p.stderr[:500])
+  return p.stdout.decode().strip()
+ def act(name,action,slot):
+  return invoke(name,"act","/slots/"+slot,action,slot=slot,request=name+"-"+slot)
+ try:
+  for n in guests:start(n)
+  assert invoke("counter","catalog")=="counter | Counter\nstock | Stock";ck("actual native catalog")
+  a=invoke("counter","show");b=invoke("stock","show");print(a,flush=True);print(b,flush=True)
+  assert "VALUE count=0" in a and "BUTTON decrement | Subtract" in a
+  assert "VALUE stock=0" in b and "BUTTON receive | Receive" in b;ck("screens and buttons rendered from actual Sedrava declarations")
+  assert act("counter","increment","c1")=="COMMITTED|2|1";assert value(1)==(2,1) and value(2)==(2,0)
+  assert invoke("counter","recover","/slots/c1")=="COMMITTED|2|1";assert value(1)==(2,1);ck("isolated counter action and durable replay")
+  for i in range(5):assert act("stock","receive","s"+str(i))==f"COMMITTED|{3+i}|{i+1}"
+  assert value(2)==(7,5);print(invoke("stock","show"),flush=True)
+  invoke("stock","act","/slots/overflow","receive",slot="overflow",request="overflow",err="Rejected");assert value(2)==(7,5);ck("stock rules enforce capacity")
+  assert invoke("stock","history","2")=="HISTORY root=2 stock=0";assert invoke("counter","history","2")=="HISTORY root=2 count=0";ck("authorized historical object read")
+  invoke("stock","history","2",cap=read_only,err="NotConfirmed")
+  invoke("stock","act","/slots/read-only","ship",slot="read-only",request="ro",cap=read_only,err="NotConfirmed");assert value(2)==(7,5);ck("read-only capability denies history and write")
+  invoke("counter","show",app="stock",err="NotConfirmed")
+  invoke("stock","show",app="counter",err="NotConfirmed");ck("object-scope isolation between applications")
+  invoke("counter","recover","/slots/c1",app="stock",err="Journal");ck("pending frame cannot be replayed as another app")
+  admin("checkout",7,2);assert value(1)==(8,0) and value(2)==(8,0)
+  assert invoke("counter","recover","/slots/c1")=="COMMITTED|2|1";assert value(1)==(8,0);ck("checkout restores data without reapplying old receipt")
+  admin("admin-revoke",caps["counter"])
+  invoke("counter","show",err="NotConfirmed");invoke("counter","recover","/slots/c1",err="NotConfirmed")
+  assert act("stock","receive","after-revoke")=="COMMITTED|9|1";ck("revocation survives checkout and leaves other app operational")
+  invoke("stock","act","/slots/bad-action","not-a-button",slot="bad-action",request="bad",err="Rejected")
+  assert admin("integrity")=="ok";ck("unknown action refused; integrity")
+ finally:
+  for p in brokers:stop(p)
+  for u in units:subprocess.run(["systemctl","stop",u],capture_output=True,timeout=10)
+print("11 groups PASS")
