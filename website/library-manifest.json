@@ -18,6 +18,12 @@
     "path": "book/manuscript/05-authority.md"
   },
   {
+    "id": "book7",
+    "title": "Глава 7 · Исполнение и интеграция Sedrava",
+    "kind": "РУКОПИСЬ",
+    "path": "book/manuscript/07-execution.md"
+  },
+  {
     "id": "toc",
     "title": "Оглавление книги",
     "kind": "РУКОПИСЬ",
@@ -52,6 +58,12 @@
     "title": "Текущее состояние и план",
     "kind": "ПЛАН",
     "path": "docs/STATUS.md"
+  },
+  {
+    "id": "r4001",
+    "title": "R4-001 · Системный посредник",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R4-001.md"
   },
   {
     "id": "r1002",
