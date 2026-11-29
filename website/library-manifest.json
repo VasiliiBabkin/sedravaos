@@ -66,6 +66,18 @@
     "path": "docs/GUEST-ABI.md"
   },
   {
+    "id": "r4005",
+    "title": "R4-005 · Интеграция Sedrava",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R4-005.md"
+  },
+  {
+    "id": "adapter",
+    "title": "Адаптер Sedrava · Воспроизведение",
+    "kind": "СПЕЦИФИКАЦИЯ",
+    "path": "integration/sedrava/README.md"
+  },
+  {
     "id": "r4004",
     "title": "R4-004 · Типизированный интерфейс",
     "kind": "ОТЧЁТ",
