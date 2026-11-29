@@ -7,6 +7,8 @@ mod sqlite;
 mod broker;
 #[cfg(target_os="linux")]
 mod abi;
+#[cfg(target_os="linux")]
+mod effects;
 // R1 engineering spike: trusted CLI, not a capability boundary.
 use std::{collections::HashSet, env, io::{self, Read, Write}, process::{Command, Stdio}};
 type Res<T> = Result<T, String>;
@@ -188,7 +190,7 @@ fn parse_request(bytes:&[u8])->Res<Vec<String>>{
     let text=std::str::from_utf8(bytes).map_err(|_|"invalid request encoding")?;
     let mut lines=text.split_terminator('\n');
     let cmd=lines.next().ok_or("missing command")?;
-    if !matches!(cmd,"cap-read"|"cap-history"|"cap-put"|"cap-delegate"|"cap-put-once"){return Err("request command denied".into())}
+    if !matches!(cmd,"cap-read"|"cap-history"|"cap-put"|"cap-delegate"|"cap-put-once"|"effect-propose"){return Err("request command denied".into())}
     let mut fields=vec![cmd.to_owned()];
     for line in lines{
         if fields.len()>=131 || line.len()>131072 || line.len()%2!=0 || !line.bytes().all(|b|b.is_ascii_hexdigit()){return Err("invalid request field".into())}
@@ -201,6 +203,8 @@ fn parse_request(bytes:&[u8])->Res<Vec<String>>{
 fn guest_dispatch(db:&str,body:&[u8])->Res<String>{
     let req=parse_request(body)?;let p=&req[1..];
     match req[0].as_str(){
+      #[cfg(target_os="linux")]
+      "effect-propose"=>effects::propose(db,p),
       "cap-put-once"=>put_once(db,p,false),
       "cap-put"=>put(db,p,false,true),
       "cap-delegate" if p.len()==2=>delegate(db,&p[0],mask(&p[1])?),
@@ -217,11 +221,27 @@ fn run()->Res<String>{
     match cmd {
       #[cfg(target_os="linux")]
       "broker" if p.len()==2=>broker::serve(db,&p[0],p[1].parse::<u32>().map_err(|_|"invalid uid")?),
+      #[cfg(target_os="linux")]
+      "admin-effect-init" if p.is_empty()=>effects::init(db),
+      #[cfg(target_os="linux")]
+      "admin-effect-policy" if p.len()==1=>effects::policy(db,&p[0]),
+      #[cfg(target_os="linux")]
+      "admin-effect-approve" if p.len()==1=>effects::approve(db,&p[0]),
+      #[cfg(target_os="linux")]
+      "admin-effect-status" if p.len()==1=>effects::status(db,&p[0]),
+      #[cfg(target_os="linux")]
+      "admin-effect-dispatch" if p.len()==1=>effects::dispatch(db,&p[0],0),
+      #[cfg(target_os="linux")]
+      "test-effect-before" if p.len()==1=>effects::dispatch(db,&p[0],1),
+      #[cfg(target_os="linux")]
+      "test-effect-after" if p.len()==1=>effects::dispatch(db,&p[0],2),
       "admin-migrate-v2" if p.is_empty()=>migrate_v2(db),
       "test-once-pause"=>put_once(db,p,true),
       "init" if p.is_empty()=>execute(db,SCHEMA,false),
       "head" if p.is_empty()=>execute(db,"SELECT generation,root FROM state;",false),
       "put"=>put(db,p,false,false),
+      #[cfg(target_os="linux")]
+      "effect-propose"=>effects::propose(db,p),
       "cap-put-once"=>put_once(db,p,false),
       "cap-put"=>put(db,p,false,true),
       "admin-issue" if p.len()==2=>issue(db,num(&p[0])?,mask(&p[1])?),
