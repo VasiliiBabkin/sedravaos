@@ -26,6 +26,7 @@ def fresh(d,name):
 def phase(name,fn,d):
     start=time.monotonic()
     try: stats[name]={"status":"PASS",**fn(d)}
+        if stats[name].get("finding"):stats[name]["status"]="FAIL";failures.append(name)
     except Exception as e:
         stats[name]={"status":"FAIL","error":repr(e)[:500]};failures.append(name)
     stats[name]["seconds"]=round(time.monotonic()-start,3)
@@ -152,12 +153,12 @@ def bounds(d):
 def malformed(d):
     db=fresh(d,"malformed.db")
     p=invoke(db,"put",1,1,"text",b"\xff")
-    return {"exit":p.returncode,"panic":b"panicked" in p.stderr,"finding":p.returncode not in (0,1) or b"panicked" in p.stderr}
+    return {"exit":p.returncode,"panic":b"panicked" in p.stderr,"finding":p.returncode!=1 or b"panicked" in p.stderr}
 def diagnostic(d):
     db=fresh(d,"diagnostic.db")
     with sqlite3.connect(db) as c:c.execute("INSERT INTO entries VALUES(9999,1,1)")
-    p=invoke(db,"integrity");assert b"entries" in p.stdout
-    return {"exit":p.returncode,"reports_violation":True,"finding":p.returncode==0}
+    p=invoke(db,"integrity");assert b"entries" in p.stdout+p.stderr
+    return {"exit":p.returncode,"reports_violation":True,"finding":p.returncode!=1}
 def growth(d):
     db=fresh(d,"growth.db");g,r=head(db)
     for i in range(100):
@@ -169,8 +170,6 @@ def growth(d):
 with tempfile.TemporaryDirectory() as d:
     for name,fn in [("differential",differential),("races",races),("crashes",crashes),("bounds",bounds),("growth",growth),("malformed",malformed),("diagnostic",diagnostic)]:
         phase(name,fn,d)
-        if stats[name].get("finding"):
-            stats[name]["status"]="FAIL";failures.append(name)
     t=sorted(times)
     print("SUMMARY",json.dumps({"phases":stats,"failures":failures,"cli_calls":len(t),"latency_ms":{"p50":round(statistics.median(t),3),"p95":round(t[int(.95*(len(t)-1))],3),"p99":round(t[int(.99*(len(t)-1))],3)}}),flush=True)
 sys.exit(bool(failures))
