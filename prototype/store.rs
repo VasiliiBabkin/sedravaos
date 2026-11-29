@@ -5,6 +5,8 @@ mod sqlite;
 #[cfg(target_os="linux")]
 #[allow(unsafe_code)]
 mod broker;
+#[cfg(target_os="linux")]
+mod abi;
 // R1 engineering spike: trusted CLI, not a capability boundary.
 use std::{collections::HashSet, env, io::{self, Read, Write}, process::{Command, Stdio}};
 type Res<T> = Result<T, String>;
@@ -161,6 +163,12 @@ fn delegate(db:&str,p:&str,m:i64)->Res<String>{
 fn revoke(db:&str,t:&str)->Res<String>{
     let t=token(t)?;
     execute(db,&format!("BEGIN IMMEDIATE; {GUARD} INSERT INTO guard VALUES((SELECT count(*) FROM caps WHERE token='{t}' AND revoked=0)); UPDATE caps SET revoked=1 WHERE token='{t}'; INSERT INTO authority_events(action,cap_id) SELECT 'revoke',id FROM caps WHERE token='{t}'; COMMIT;"),false)
+}
+#[cfg(target_os="linux")]
+fn cap_read_snapshot(db:&str,t:&str,id:i64,root:Option<i64>)->Res<String>{
+    let t=token(t)?;
+    let (selector,m)=match root {Some(r)=>(r.to_string(),5),None=>("(SELECT root FROM state)".into(),1)};
+    execute(db,&format!("BEGIN IMMEDIATE; {GUARD} {} INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root={selector} AND object_id={id})); SELECT (SELECT generation FROM state),o.kind,hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version JOIN objects o ON o.id=e.object_id WHERE e.root={selector} AND e.object_id={id}; COMMIT;",auth(&t,id,m)),false)
 }
 fn cap_read(db:&str,t:&str,id:i64,root:Option<i64>)->Res<String>{
     let t=token(t)?;
