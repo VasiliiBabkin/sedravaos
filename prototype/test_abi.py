@@ -66,8 +66,9 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
         assert admin("head").split("|")[0]=="2";ck("version opcode and malformed frames fail closed")
         request(write("03"*32,1,(1,c1,1,b"stale")),3);request(write("03"*32,2,(1,c2,1,b"unauthorized")),3);ck("stale and unauthorized not confirmed")
         admin("admin-revoke",c1);request(body,3);request(read(1,c1),3);ck("revocation applies to receipts")
+        admin("admin-classify",2);request(read(2,c2),3);request(write("04"*32,2,(2,c2,2,struct.pack(">q",7))),3);assert admin("head").split("|")[0]=="2";ck("SDR1 denies protected read and write")
         assert admin("integrity")=="ok";ck("integrity")
     finally:
         if p.poll() is None:os.killpg(p.pid,signal.SIGKILL)
         p.communicate(timeout=10)
-print("10 groups PASS")
+print("11 groups PASS")
