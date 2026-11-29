@@ -2,7 +2,7 @@
 
 Research project for a data-centric operating environment and, conditionally, a standalone operating system.
 
-**Status: R0 — research specification in progress. No working OS, security proof or performance results yet.**
+**Status: R0 research gate open; R1 trusted storage engineering spike implemented and tested. No bootable OS, security proof or performance claims.**
 
 ## Project constitution
 
@@ -27,6 +27,12 @@ The proposed primitive is a versioned graph of typed objects; computations perfo
 R0: specification, related work, threat model and falsification criteria. R1: durable object store. R2: capabilities. R3: time and transactions. R4: isolated execution and external effects. R5: demonstrator. R6: comparison and decision gate. R7+: standalone OS only if warranted.
 
 See [research specification](docs/R0.md) for hypotheses and gates. The first host will be Linux, with Rust and a conventional transactional storage engine; the project does not depend on Sedrava or SedravaSQL.
+
+## Living book and engineering
+
+- [SedravaOS — Архитектура цифрового доверия](book/README.md) (Russian manuscript).
+- [Portability and Sedrava integration roadmap](docs/PORTABILITY-AND-SEDRAVA.md).
+- [R1-001: durable storage experiment](docs/experiments/R1-001.md), including exact reproduction and limitations.
 
 ## Non-goals
 
