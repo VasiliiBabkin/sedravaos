@@ -28,7 +28,7 @@ fn read_deadline(s:&mut UnixStream,mut buf:&mut[u8],deadline:Instant)->Res<()>{
         buf=&mut buf[n..];
     }Ok(())
 }
-fn one(s:&mut UnixStream,db:&str,guest:u32)->Res<()>{
+fn one(s:&mut UnixStream,db:&str,guest:u32,observe:bool)->Res<()>{
     if peer(s)?!=guest{return Err("peer denied".into())}
     let deadline=Instant::now()+TIME;
     let mut header=[0u8;4];read_deadline(s,&mut header,deadline)?;
@@ -36,12 +36,12 @@ fn one(s:&mut UnixStream,db:&str,guest:u32)->Res<()>{
     if len==0||len>MAX{return Err("frame size denied".into())}
     let mut body=vec![0;len];read_deadline(s,&mut body,deadline)?;
     // One frame per connection; subsequent bytes are never dispatched.
-    let (status,answer)=if body.starts_with(b"SDR"){crate::abi::dispatch(db,&body)}else{match guest_dispatch(db,&body){Ok(v)=>(0u8,v.into_bytes()),Err(_)=>(1,b"request denied".to_vec())}};
+    let (status,answer)=if observe{crate::abi::observe(db,&body)}else if body.starts_with(b"SDR"){crate::abi::dispatch(db,&body)}else{match guest_dispatch(db,&body){Ok(v)=>(0u8,v.into_bytes()),Err(_)=>(1,b"request denied".to_vec())}};
     let length=u32::try_from(answer.len()).map_err(|_|"response too large")?;
     s.set_write_timeout(Some(TIME)).map_err(|_|"write timeout setup")?;
     s.write_all(&[status]).and_then(|_|s.write_all(&length.to_be_bytes())).and_then(|_|s.write_all(&answer)).map_err(|_|"response failed".into())
 }
-pub fn serve(db:&str,socket:&str,guest:u32)->Res<String>{
+pub fn serve(db:&str,socket:&str,guest:u32,observe:bool)->Res<String>{
     let owner=uid();
     if owner==0||guest==0||guest==owner{return Err("separate non-root identities required".into())}
     let dbpath=Path::new(db);let path=Path::new(socket);
@@ -58,7 +58,7 @@ pub fn serve(db:&str,socket:&str,guest:u32)->Res<String>{
     println!("READY");std::io::stdout().flush().map_err(|_|"ready output failed")?;
     for incoming in listener.incoming(){
         let mut stream=incoming.map_err(|_|"socket accept failed")?;
-        let _=one(&mut stream,db,guest); // no guest payloads or secrets logged
+        let _=one(&mut stream,db,guest,observe); // no guest payloads or secrets logged
     }
     Ok(String::new())
 }
