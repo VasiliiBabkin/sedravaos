@@ -14,7 +14,7 @@ BEGIN IMMEDIATE;
 CREATE TEMP TABLE init_guard(ok INTEGER NOT NULL CHECK(ok=1));
 INSERT INTO init_guard VALUES(CASE WHEN
  ((SELECT application_id FROM pragma_application_id)=0 AND (SELECT user_version FROM pragma_user_version)=0 AND NOT EXISTS(SELECT 1 FROM sqlite_master))
- OR ((SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=2 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps'))=8)
+ OR ((SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=3 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps','receipts'))=9)
  THEN 1 ELSE 0 END);
 CREATE TABLE IF NOT EXISTS objects(id INTEGER PRIMARY KEY CHECK(id>0), kind TEXT NOT NULL CHECK(kind IN ('text','int')));
 CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY AUTOINCREMENT, object_id INTEGER NOT NULL REFERENCES objects(id), payload BLOB NOT NULL, UNIQUE(id,object_id));
@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS entries(root INTEGER REFERENCES roots(id), object_id 
 CREATE TABLE IF NOT EXISTS state(singleton INTEGER PRIMARY KEY CHECK(singleton=1), generation INTEGER NOT NULL CHECK(generation>=0), root INTEGER NOT NULL REFERENCES roots(id));
 CREATE TABLE IF NOT EXISTS caps(id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE NOT NULL, object_id INTEGER NOT NULL REFERENCES objects(id), rights INTEGER NOT NULL CHECK(rights BETWEEN 1 AND 15), parent TEXT REFERENCES caps(token), depth INTEGER NOT NULL DEFAULT 0 CHECK(depth BETWEEN 0 AND 16), revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN(0,1)));
 CREATE TABLE IF NOT EXISTS authority_events(seq INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL CHECK(action IN('write','revoke')), cap_id INTEGER NOT NULL REFERENCES caps(id));
+CREATE TABLE IF NOT EXISTS receipts(request_id TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL, generation INTEGER NOT NULL CHECK(generation>0));
 CREATE VIEW IF NOT EXISTS live_caps AS WITH RECURSIVE live(token,object_id,rights,depth) AS (
  SELECT token,object_id,rights,depth FROM caps WHERE parent IS NULL AND revoked=0 AND depth=0
  UNION ALL SELECT c.token,c.object_id,c.rights,c.depth FROM caps c JOIN live p ON c.parent=p.token WHERE c.revoked=0 AND c.depth=p.depth+1 AND c.depth<=16 AND c.object_id=p.object_id AND (c.rights & p.rights)=c.rights
@@ -30,9 +31,9 @@ CREATE VIEW IF NOT EXISTS live_caps AS WITH RECURSIVE live(token,object_id,right
 INSERT INTO roots(id,parent) SELECT 1,NULL WHERE NOT EXISTS(SELECT 1 FROM state);
 INSERT OR IGNORE INTO state VALUES(1,0,1);
 PRAGMA application_id=1396986447;
-PRAGMA user_version=2;
+PRAGMA user_version=3;
 COMMIT;";
-const VERSION_GUARD: &str = "CREATE TEMP TABLE schema_guard(ok INTEGER NOT NULL CHECK(ok=1)); INSERT INTO schema_guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=2 THEN 1 ELSE 0 END);\n";
+const VERSION_GUARD: &str = "CREATE TEMP TABLE schema_guard(ok INTEGER NOT NULL CHECK(ok=1)); INSERT INTO schema_guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=3 THEN 1 ELSE 0 END);\n";
 const PREFIX: &str = "PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;\n";
 const GUARD: &str = "CREATE TEMP TABLE guard(ok INTEGER NOT NULL CHECK(ok=1));\n";
 fn num(s:&str)->Res<i64> { let n=s.parse::<i64>().map_err(|_|"invalid integer".to_string())?; if n<0 {return Err("negative integer".into())} Ok(n) }
@@ -53,7 +54,7 @@ fn execute(db:&str,sql:&str,paused:bool)->Res<String>{
 fn begin(expected:i64)->String{
     format!("BEGIN IMMEDIATE;\n{GUARD}INSERT INTO guard SELECT CASE WHEN generation={expected} AND generation<9223372036854775807 THEN 1 ELSE 0 END FROM state WHERE singleton=1;\nINSERT INTO guard VALUES((SELECT count(*) FROM state));\n")
 }
-fn put(db:&str,args:&[String],paused:bool,guarded:bool)->Res<String>{
+fn put_sql(args:&[String],guarded:bool)->Res<(String,String)>{
     let width=if guarded {4} else {3};
     if args.len()<1+width || (args.len()-1)%width!=0 || args.len()>1+32*width {return Err("put GEN ID KIND VALUE [ID KIND VALUE ...]".into())}
     let expected=num(&args[0])?;
@@ -67,22 +68,69 @@ fn put(db:&str,args:&[String],paused:bool,guarded:bool)->Res<String>{
         changes.push((id,kind,hex(&normalized),cap));
     }
     let mut sql=begin(expected);
+    let mut rights=String::new();
     sql.push_str("INSERT INTO roots(parent) SELECT root FROM state; CREATE TEMP TABLE target(root INTEGER); INSERT INTO target VALUES(last_insert_rowid()); INSERT INTO entries SELECT (SELECT root FROM target),object_id,version FROM entries WHERE root=(SELECT root FROM state);\n");
     for (id,kind,value,cap) in changes {
-        if let Some(t)=cap {sql.push_str(&auth(&t,id,2));sql.push_str(&format!("INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root=(SELECT root FROM state) AND object_id={id})); INSERT INTO authority_events(action,cap_id) SELECT 'write',id FROM caps WHERE token='{t}';\n"));}
+        if let Some(t)=cap {rights.push_str(&auth(&t,id,2));sql.push_str(&auth(&t,id,2));sql.push_str(&format!("INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root=(SELECT root FROM state) AND object_id={id})); INSERT INTO authority_events(action,cap_id) SELECT 'write',id FROM caps WHERE token='{t}';\n"));}
         sql.push_str(&format!("INSERT OR IGNORE INTO objects VALUES({id},'{kind}'); INSERT INTO guard SELECT CASE WHEN kind='{kind}' THEN 1 ELSE 0 END FROM objects WHERE id={id}; INSERT INTO versions(object_id,payload) VALUES({id},X'{value}'); INSERT OR REPLACE INTO entries VALUES((SELECT root FROM target),{id},last_insert_rowid());\n"));
     }
     sql.push_str("UPDATE state SET root=(SELECT root FROM target),generation=generation+1;\n");
+    Ok((sql,rights))
+}
+fn put(db:&str,args:&[String],paused:bool,guarded:bool)->Res<String>{
+    let (mut sql,_)=put_sql(args,guarded)?;
     if !paused {sql.push_str("COMMIT;\n");}
     execute(db,&sql,paused)
+}
+fn put_once(db:&str,args:&[String],pause:bool)->Res<String>{
+    if args.len()<2{return Err("request id required".into())}
+    let id=&args[0];
+    if id.len()!=64||!id.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b)){return Err("invalid request id".into())}
+    let (sql,rights)=put_sql(&args[1..],true)?;
+    let mut canonical=b"sedra-cap-put-once-v1\0".to_vec();
+    for a in &args[1..]{canonical.extend_from_slice(&(a.len() as u64).to_be_bytes());canonical.extend_from_slice(a.as_bytes());}
+    let digest=sha256(&canonical)?;
+    let conn=sqlite::Connection::open(db,false)?;
+    conn.exec(PREFIX)?;conn.exec(VERSION_GUARD)?;
+    conn.exec("BEGIN IMMEDIATE;")?;
+    conn.exec(GUARD)?;conn.exec(&rights)?;
+    let existing=conn.exec(&format!("SELECT digest,generation FROM receipts WHERE request_id='{id}';"))?;
+    if !existing.is_empty(){
+        let (stored,g)=existing.trim().split_once('|').ok_or("invalid receipt")?;
+        if stored!=digest{return Err("request id conflict".into())}
+        let generation=num(g)?;
+        conn.exec("COMMIT;")?;
+        return Ok(format!("COMMITTED|{generation}\n"))
+    }
+    conn.exec("INSERT INTO guard VALUES(CASE WHEN (SELECT count(*) FROM receipts)<4096 THEN 1 ELSE 0 END);")?;
+    let prefix=format!("BEGIN IMMEDIATE;\n{GUARD}");
+    conn.exec(sql.strip_prefix(&prefix).ok_or("unexpected write prefix")?)?;
+    conn.exec(&format!("INSERT INTO receipts SELECT '{id}','{digest}',generation FROM state;"))?;
+    let generation=num(conn.exec("SELECT generation FROM state;")?.trim())?;
+    if pause{
+        println!("STAGED");io::stdout().flush().map_err(|e|e.to_string())?;
+        let mut line=String::new();let _=io::stdin().read_line(&mut line);
+        return Err("test transaction aborted".into())
+    }
+    conn.exec("COMMIT;")?;
+    Ok(format!("COMMITTED|{generation}\n"))
+}
+fn migrate_v2(db:&str)->Res<String>{
+    let conn=sqlite::Connection::open(db,false)?;conn.exec(PREFIX)?;
+    conn.exec("BEGIN IMMEDIATE;")?;conn.exec(GUARD)?;
+    conn.exec("INSERT INTO guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=2 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps'))=8 AND NOT EXISTS(SELECT 1 FROM sqlite_master WHERE name='receipts') THEN 1 ELSE 0 END);")?;
+    if conn.exec("PRAGMA integrity_check; PRAGMA foreign_key_check;")?.trim()!="ok"{return Err("migration integrity failure".into())}
+    conn.exec("CREATE TABLE IF NOT EXISTS receipts(request_id TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL, generation INTEGER NOT NULL CHECK(generation>0)); PRAGMA user_version=3; COMMIT;")
 }
 // R=1 W=2 HISTORY=4 DELEGATE=8. The trusted CLI is NOT a sandbox.
 fn token(s:&str)->Res<String>{
     if s.len()!=64 || !s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)){return Err("invalid capability".into())}
-    // Hash the validated ASCII token with the system SHA-256 implementation.
+    sha256(s.as_bytes())
+}
+fn sha256(bytes:&[u8])->Res<String>{
     let mut c=Command::new("/usr/bin/sha256sum").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|e|e.to_string())?;
     let mut input=c.stdin.take().ok_or("hash stdin")?;
-    if let Err(e)=input.write_all(s.as_bytes()){let _=c.kill();let _=c.wait();return Err(e.to_string())}
+    if let Err(e)=input.write_all(bytes){let _=c.kill();let _=c.wait();return Err(e.to_string())}
     drop(input);
     let out=c.wait_with_output().map_err(|e|e.to_string())?;
     if !out.status.success(){return Err("hash failed".into())}
@@ -132,10 +180,10 @@ fn parse_request(bytes:&[u8])->Res<Vec<String>>{
     let text=std::str::from_utf8(bytes).map_err(|_|"invalid request encoding")?;
     let mut lines=text.split_terminator('\n');
     let cmd=lines.next().ok_or("missing command")?;
-    if !matches!(cmd,"cap-read"|"cap-history"|"cap-put"|"cap-delegate"){return Err("request command denied".into())}
+    if !matches!(cmd,"cap-read"|"cap-history"|"cap-put"|"cap-delegate"|"cap-put-once"){return Err("request command denied".into())}
     let mut fields=vec![cmd.to_owned()];
     for line in lines{
-        if fields.len()>=130 || line.len()>131072 || line.len()%2!=0 || !line.bytes().all(|b|b.is_ascii_hexdigit()){return Err("invalid request field".into())}
+        if fields.len()>=131 || line.len()>131072 || line.len()%2!=0 || !line.bytes().all(|b|b.is_ascii_hexdigit()){return Err("invalid request field".into())}
         let value=(0..line.len()).step_by(2).map(|i|u8::from_str_radix(&line[i..i+2],16).map_err(|_|"invalid hex")).collect::<Result<Vec<_>,_>>()?;
         fields.push(String::from_utf8(value).map_err(|_|"invalid request UTF-8")?);
     }
@@ -145,6 +193,7 @@ fn parse_request(bytes:&[u8])->Res<Vec<String>>{
 fn guest_dispatch(db:&str,body:&[u8])->Res<String>{
     let req=parse_request(body)?;let p=&req[1..];
     match req[0].as_str(){
+      "cap-put-once"=>put_once(db,p,false),
       "cap-put"=>put(db,p,false,true),
       "cap-delegate" if p.len()==2=>delegate(db,&p[0],mask(&p[1])?),
       "cap-read" if p.len()==2=>cap_read(db,&p[0],num(&p[1])?,None),
@@ -160,9 +209,12 @@ fn run()->Res<String>{
     match cmd {
       #[cfg(target_os="linux")]
       "broker" if p.len()==2=>broker::serve(db,&p[0],p[1].parse::<u32>().map_err(|_|"invalid uid")?),
+      "admin-migrate-v2" if p.is_empty()=>migrate_v2(db),
+      "test-once-pause"=>put_once(db,p,true),
       "init" if p.is_empty()=>execute(db,SCHEMA,false),
       "head" if p.is_empty()=>execute(db,"SELECT generation,root FROM state;",false),
       "put"=>put(db,p,false,false),
+      "cap-put-once"=>put_once(db,p,false),
       "cap-put"=>put(db,p,false,true),
       "admin-issue" if p.len()==2=>issue(db,num(&p[0])?,mask(&p[1])?),
       "cap-delegate" if p.len()==2=>delegate(db,&p[0],mask(&p[1])?),
