@@ -25,7 +25,8 @@ def fresh(d,name):
     db=str(pathlib.Path(d)/name);call(db,"init");call(db,"put",0,1,"text","0",2,"text","0");return db
 def phase(name,fn,d):
     start=time.monotonic()
-    try: stats[name]={"status":"PASS",**fn(d)}
+    try:
+        stats[name]={"status":"PASS",**fn(d)}
         if stats[name].get("finding"):stats[name]["status"]="FAIL";failures.append(name)
     except Exception as e:
         stats[name]={"status":"FAIL","error":repr(e)[:500]};failures.append(name)
