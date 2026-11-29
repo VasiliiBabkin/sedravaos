@@ -1,0 +1,7 @@
+# Portability and Sedrava integration
+
+Status: roadmap, not implementation. Constitution P01–P13 applies. x86-64 Linux host first, then QEMU/bare metal; ARM64 and RV64 are candidate ports. Keep object semantics independent of word size, byte order and device APIs; use explicit portable encodings, fixed-width IDs and checked bounds. Hardware abstraction is introduced when the standalone kernel route is selected. No vendor-specific dependency in core semantics. Driver support and memory/resource budgets must be measured on each target; no minimum RAM or hardware compatibility claim today.
+
+Sedrava is a preferred optional guest language, not a privileged or required dependency. Integrate existing Rust runtime through a mediated adapter; initially use a versioned contract for typed object reads/transforms and effects. No inherited filesystem/network/process permissions; capability handles bound to the executing guest, schemas and budgets enforced by the host. Compare Wasm and native isolated runtime routes. A Sedrava program receives the same policy enforcement as any other guest. Test equivalent behavior across targets, denied undelegated access, revoked rights, historical restore, resource exhaustion and mediated effects. Host API and actual runtime support must be inspected before choosing an ABI.
+
+Book and experiments evolve with code. Hardware independence, measured efficiency and language neutrality are design objectives; do not claim they are delivered yet.
