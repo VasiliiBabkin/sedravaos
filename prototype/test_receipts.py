@@ -49,9 +49,9 @@ with tempfile.TemporaryDirectory() as d:
     assert call("integrity")=="ok";ck("integrity")
     # Synthetic v2 structure, no real deployed data or receipt history.
     old=d+"/v2"
-    call("init") # existing v4 remains valid
+    call("init") # existing v5 remains valid
     with sqlite3.connect(db) as src, sqlite3.connect(old) as dst:src.backup(dst)
-    with sqlite3.connect(old) as c:c.execute("DROP TABLE receipts");c.execute("DROP TABLE confidential");c.execute("PRAGMA user_version=2")
+    with sqlite3.connect(old) as c:c.execute("DROP TABLE receipts");c.execute("DROP TABLE confidential");c.execute("DROP TABLE provenance");c.execute("PRAGMA user_version=2")
     original=db;db=old
     call("head",ok=False);call("init",ok=False);call("admin-migrate-v2")
     assert head()[0]==6 and count()==0 and call("integrity")=="ok";call("admin-migrate-v2",ok=False)
