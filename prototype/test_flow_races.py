@@ -27,18 +27,13 @@ with tempfile.TemporaryDirectory() as d:
     assert labels(db)=={1,2};call(db,"cap-read",b,2,ok=False)
     assert call(db,"read",3,2)[1]==secret
  print("PASS 32 protected-copy versus read races",flush=True)
- counts={True:0,False:0}
  for i in range(32,64):
     db,a,b=fixture(i)
     pair(lambda:call(db,"flow-copy",1,1,a,2,b),lambda:call(db,"admin-classify",1))
-    protected=2 in labels(db);counts[protected]+=1
-    assert labels(db)==({1,2} if protected else {1})
-    if protected:call(db,"cap-read",b,2,ok=False)
-    else:assert call(db,"cap-read",b,2)[1]==secret
- print("PASS 32 classification versus copy races: protected="+str(counts[True])+", copy-before-classification="+str(counts[False]),flush=True)
- # Deliberate negative result: existing public copies do not retroactively inherit labels.
+    assert labels(db)=={1,2};call(db,"cap-read",b,2,ok=False)
+ print("PASS 32 classification versus copy races: both orders protected",flush=True)
  db,a,b=fixture(64);call(db,"flow-copy",1,1,a,2,b);call(db,"admin-classify",1)
- assert call(db,"cap-read",b,2)[1]==secret and labels(db)=={1}
- print("KNOWN LIMIT reproduced: classification does not recall earlier public copies",flush=True)
+ call(db,"cap-read",b,2,ok=False);assert labels(db)=={1,2}
+ print("PASS earlier mediated copy protected after classification",flush=True)
  assert call(db,"integrity")[1]=="ok"
- print("PASS integrity; 3 groups PASS (one known-limit reproduction)",flush=True)
+ print("PASS integrity; 3 groups PASS",flush=True)
