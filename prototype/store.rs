@@ -2,6 +2,9 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 #[allow(unsafe_code)]
 mod sqlite;
+#[cfg(target_os="linux")]
+#[allow(unsafe_code)]
+mod broker;
 // R1 engineering spike: trusted CLI, not a capability boundary.
 use std::{collections::HashSet, env, io::{self, Read, Write}, process::{Command, Stdio}};
 type Res<T> = Result<T, String>;
@@ -122,7 +125,11 @@ fn request()->Res<Vec<String>>{
     let mut bytes=Vec::new();
     io::stdin().take(LIMIT+1).read_to_end(&mut bytes).map_err(|e|e.to_string())?;
     if bytes.len() as u64>LIMIT{return Err("request too large".into())}
-    let text=std::str::from_utf8(&bytes).map_err(|_|"invalid request encoding")?;
+    parse_request(&bytes)
+}
+fn parse_request(bytes:&[u8])->Res<Vec<String>>{
+    if bytes.len()>4_300_000{return Err("request too large".into())}
+    let text=std::str::from_utf8(bytes).map_err(|_|"invalid request encoding")?;
     let mut lines=text.split_terminator('\n');
     let cmd=lines.next().ok_or("missing command")?;
     if !matches!(cmd,"cap-read"|"cap-history"|"cap-put"|"cap-delegate"){return Err("request command denied".into())}
@@ -134,12 +141,25 @@ fn request()->Res<Vec<String>>{
     }
     Ok(fields)
 }
+#[cfg(target_os="linux")]
+fn guest_dispatch(db:&str,body:&[u8])->Res<String>{
+    let req=parse_request(body)?;let p=&req[1..];
+    match req[0].as_str(){
+      "cap-put"=>put(db,p,false,true),
+      "cap-delegate" if p.len()==2=>delegate(db,&p[0],mask(&p[1])?),
+      "cap-read" if p.len()==2=>cap_read(db,&p[0],num(&p[1])?,None),
+      "cap-history" if p.len()==3=>cap_read(db,&p[0],num(&p[1])?,Some(num(&p[2])?)),
+      _=>Err("request denied".into())
+    }
+}
 fn run()->Res<String>{
     let a:Vec<String>=env::args_os().skip(1).map(|arg|arg.into_string().map_err(|_|"invalid UTF-8 argument".to_owned())).collect::<Res<Vec<_>>>()?; if a.len()<2{return Err("store DB COMMAND [ARGS]".into())}
     let db=&a[0]; let req;
     let (cmd,p)=if a[1]=="request" && a.len()==2 {req=request()?; (req[0].as_str(),&req[1..])} else {(a[1].as_str(),&a[2..])};
     // File path and DB ownership are trusted administrative inputs in this spike.
     match cmd {
+      #[cfg(target_os="linux")]
+      "broker" if p.len()==2=>broker::serve(db,&p[0],p[1].parse::<u32>().map_err(|_|"invalid uid")?),
       "init" if p.is_empty()=>execute(db,SCHEMA,false),
       "head" if p.is_empty()=>execute(db,"SELECT generation,root FROM state;",false),
       "put"=>put(db,p,false,false),
