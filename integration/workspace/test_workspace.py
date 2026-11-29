@@ -126,7 +126,13 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
  try:
   for n in guests:start(n)
   if interactive:
-   console();sys.exit(0)
+   # End before either anchor can expire and its UID can be recycled.
+   def expired(_sig,_frame):raise TimeoutError("session lifetime exceeded")
+   previous=signal.signal(signal.SIGALRM,expired);signal.alarm(600)
+   try:console()
+   except TimeoutError:print("SESSION EXPIRED")
+   finally:signal.alarm(0);signal.signal(signal.SIGALRM,previous)
+   sys.exit(0)
   assert invoke("counter","catalog")=="counter | Counter\nstock | Stock";ck("actual native catalog")
   a=invoke("counter","show");b=invoke("stock","show");print(a,flush=True);print(b,flush=True)
   assert "VALUE count=0" in a and "BUTTON decrement | Subtract" in a
