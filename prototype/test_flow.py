@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory() as d:
  call("init");call("put",0,1,"text","secret",2,"text","public",3,"text","other",4,"int","42")
  a=call("admin-issue",1,15);b=call("admin-issue",2,15);c=call("admin-issue",3,15);i=call("admin-issue",4,15)
  call("admin-effect-init");call("admin-effect-policy",1);eid="a"*64;req("effect-propose",eid,1,a);call("admin-effect-approve",eid)
- assert req("cap-read",1 if False else a,1)=="text|736563726574"
+ assert req("cap-read",a,1)=="text|736563726574"
  call("admin-classify",1);call("admin-classify",1);req("cap-read",a,1,ok=False);req("cap-history",a,1,2,ok=False);ck("monotone classification blocks current and historical guest reads")
  req("cap-put",1,1,"text","bad",a,ok=False);req("cap-put-once","b"*64,1,1,"text","bad",a,ok=False);assert head()[0]==1;ck("guarded writes cannot bypass protected state")
  req("flow-copy",1,1,a,2,b);g,r=head();assert g==2 and call("read",r,2)=="text|736563726574";req("cap-read",b,2,ok=False);req("cap-history",b,2,2,ok=False);ck("copy propagates confidentiality to destination and all history")
@@ -23,4 +23,11 @@ with tempfile.TemporaryDirectory() as d:
  req("admin-classify",4,ok=False);assert req("cap-read",i,4)=="int|3432";ck("classification is administrative")
  with sqlite3.connect(db) as conn:assert conn.execute("SELECT object_id FROM confidential ORDER BY object_id").fetchall()==[(1,),(2,),(3,)]
  assert call("integrity")=="ok";ck("labels durable and database integrity")
-print("10 groups PASS")
+ # A clean pre-extension v3 fixture: no protected data ever existed here.
+ old=db;db=d+"/legacy"
+ call("init");call("put",0,1,"text","public");legacy=call("admin-issue",1,3)
+ with sqlite3.connect(db) as conn:conn.execute("DROP TABLE confidential")
+ req("cap-read",legacy,1,ok=False);req("cap-put",1,1,"text","x",legacy,ok=False)
+ call("init");assert req("cap-read",legacy,1)=="text|7075626C6963";ck("pre-extension v3 refuses guarded access until explicit init")
+ db=old
+print("11 groups PASS")
