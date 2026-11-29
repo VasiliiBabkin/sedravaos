@@ -2,7 +2,7 @@
 
 Research project for a data-centric operating environment and, conditionally, a standalone operating system.
 
-**Status: R0 research gate open; R1 storage and R2 authority engineering spikes implemented and tested. No bootable OS, security proof or performance claims.**
+**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (43 ordinary groups, 7 stress phases in R1-002). No bootable OS, security proof or performance claims.**
 
 ## Project constitution
 
@@ -35,6 +35,10 @@ See [research specification](docs/R0.md) for hypotheses and gates. The first hos
 - [R1-001: durable storage experiment](docs/experiments/R1-001.md), including exact reproduction and limitations.
 
 - [R2-001: transactional authority experiment](docs/experiments/R2-001.md), 27 test groups in the trusted host scope.
+
+- [R2-002: stress audit](docs/experiments/R2-002.md) and [R2-003: hardening](docs/experiments/R2-003.md).
+- [R1-002: embedded storage and confirmed-commit recovery](docs/experiments/R1-002.md).
+- [Public laboratory](https://os.virtreal.ru/) and [publication sources](website/README.md).
 
 ## Non-goals
 
