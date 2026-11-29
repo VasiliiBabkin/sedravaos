@@ -26,8 +26,8 @@ with tempfile.TemporaryDirectory() as d:
  # A clean pre-extension v3 fixture: no protected data ever existed here.
  old=db;db=d+"/legacy"
  call("init");call("put",0,1,"text","public");legacy=call("admin-issue",1,3)
- with sqlite3.connect(db) as conn:conn.execute("DROP TABLE confidential")
+ with sqlite3.connect(db) as conn:conn.execute("DROP TABLE confidential");conn.execute("PRAGMA user_version=3")
  req("cap-read",legacy,1,ok=False);req("cap-put",1,1,"text","x",legacy,ok=False)
- call("init");assert req("cap-read",legacy,1)=="text|7075626C6963";ck("pre-extension v3 refuses guarded access until explicit init")
+ call("init",ok=False);call("admin-migrate-v3",ok=False);ck("ambiguous v3 without labels refused; no silent repair")
  db=old
 print("11 groups PASS")
