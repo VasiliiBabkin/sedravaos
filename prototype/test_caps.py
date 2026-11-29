@@ -1,4 +1,4 @@
-import pathlib, sys, tempfile, subprocess, sqlite3
+import hashlib, pathlib, sys, tempfile, subprocess, sqlite3
 exe=str(pathlib.Path(sys.argv[1]).resolve())
 with tempfile.TemporaryDirectory() as d:
     db=d+"/cap.db"
@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as d:
         v=subprocess.Popen([exe,db,"admin-revoke",t],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
         w.communicate(timeout=15);v.communicate(timeout=15);assert v.returncode==0 and w.returncode in (0,1)
         with sqlite3.connect(db) as c:
-            events=[x[0] for x in c.execute("SELECT e.action FROM authority_events e JOIN caps c ON e.cap_id=c.id WHERE c.token=? ORDER BY e.seq",(t,))]
+            events=[x[0] for x in c.execute("SELECT e.action FROM authority_events e JOIN caps c ON e.cap_id=c.id WHERE c.token=? ORDER BY e.seq",(hashlib.sha256(t.encode()).hexdigest(),))]
         assert events==(["write","revoke"] if w.returncode==0 else ["revoke"]),events
         assert head()[0]==g0+(w.returncode==0)
     ck("16 revoke/write races serialized")
