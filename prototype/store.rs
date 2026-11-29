@@ -1,6 +1,9 @@
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
+#![deny(unsafe_op_in_unsafe_fn)]
+#[allow(unsafe_code)]
+mod sqlite;
 // R1 engineering spike: trusted CLI, not a capability boundary.
-use std::{collections::HashSet, env, io::{self, BufRead, BufReader, Read, Write}, process::{Command, Stdio}};
+use std::{collections::HashSet, env, io::{self, Read, Write}, process::{Command, Stdio}};
 type Res<T> = Result<T, String>;
 const SCHEMA: &str = "
 PRAGMA foreign_keys=ON;
@@ -31,34 +34,18 @@ const PREFIX: &str = "PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;\n";
 const GUARD: &str = "CREATE TEMP TABLE guard(ok INTEGER NOT NULL CHECK(ok=1));\n";
 fn num(s:&str)->Res<i64> { let n=s.parse::<i64>().map_err(|_|"invalid integer".to_string())?; if n<0 {return Err("negative integer".into())} Ok(n) }
 fn hex(s:&str)->String { s.as_bytes().iter().map(|b|format!("{:02x}",b)).collect() }
-fn child(db:&str)->Res<std::process::Child> {
-    Command::new("/usr/bin/sqlite3").args(["-batch","-bail","-init","/dev/null","-cmd",".timeout 5000","--",db])
-      .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e|e.to_string())
-}
 fn execute(db:&str,sql:&str,paused:bool)->Res<String>{
-    let mut c=child(db)?;
-    let mut input=c.stdin.take().ok_or("stdin")?;
-    let write_result=(||->io::Result<()> {
-        input.write_all(PREFIX.as_bytes())?; if sql != SCHEMA {input.write_all(VERSION_GUARD.as_bytes())?;} input.write_all(sql.as_bytes())?; input.write_all(b"\n")?;
-        if paused {input.write_all(b".print STAGED\n")?;input.flush()?;}
-        Ok(())
-    })();
-    if let Err(e)=write_result {let _=c.kill();let _=c.wait();return Err(e.to_string())}
-    if paused {
-       let mut reader=BufReader::new(c.stdout.take().ok_or("stdout")?);
-       let mut line=String::new();
-       if reader.read_line(&mut line).map_err(|e|e.to_string())?==0 || line.trim()!="STAGED" {
-          drop(input);let _=c.kill();let _=c.wait();return Err("staging failed".into())
-       }
-       println!("STAGED");io::stdout().flush().map_err(|e|e.to_string())?;
-       // Deliberate test-only failpoint. EOF or any input aborts, never commits.
-       let mut wait=String::new(); let _=io::stdin().read_line(&mut wait);
-       drop(input);let _=c.kill();let _=c.wait();return Err("test transaction aborted".into())
+    let conn=sqlite::Connection::open(db,sql==SCHEMA)?;
+    conn.exec(PREFIX)?;
+    if sql!=SCHEMA{conn.exec(VERSION_GUARD)?;}
+    let out=conn.exec(sql)?;
+    if paused{
+        println!("STAGED");io::stdout().flush().map_err(|e|e.to_string())?;
+        let mut wait=String::new();let _=io::stdin().read_line(&mut wait);
+        // Connection drop rolls back the uncommitted transaction.
+        return Err("test transaction aborted".into())
     }
-    drop(input);
-    let out=c.wait_with_output().map_err(|e|e.to_string())?;
-    if !out.status.success(){return Err("SQLite rejected operation (constraint, conflict or I/O failure)".into())}
-    String::from_utf8(out.stdout).map_err(|e|e.to_string())
+    Ok(out)
 }
 fn begin(expected:i64)->String{
     format!("BEGIN IMMEDIATE;\n{GUARD}INSERT INTO guard SELECT CASE WHEN generation={expected} AND generation<9223372036854775807 THEN 1 ELSE 0 END FROM state WHERE singleton=1;\nINSERT INTO guard VALUES((SELECT count(*) FROM state));\n")
@@ -163,6 +150,7 @@ fn run()->Res<String>{
       "cap-read" if p.len()==2=>cap_read(db,&p[0],num(&p[1])?,None),
       "cap-history" if p.len()==3=>cap_read(db,&p[0],num(&p[1])?,Some(num(&p[2])?)),
       "test-pause-put"=>put(db,p,true,false),
+      "test-pause-after-commit"=>{put(db,p,false,false)?;println!("COMMITTED");io::stdout().flush().map_err(|e|e.to_string())?;let mut wait=String::new();let _=io::stdin().read_line(&mut wait);Ok(String::new())},
       "checkout" if p.len()==2=>{let gen=num(&p[0])?;let root=num(&p[1])?;execute(db,&format!("{}INSERT INTO guard VALUES((SELECT count(*) FROM roots WHERE id={root}));UPDATE state SET root={root},generation=generation+1;COMMIT;",begin(gen)),false)},
       "read" if p.len()==2=>{let root=num(&p[0])?;let id=num(&p[1])?;execute(db,&format!("{GUARD}INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root={root} AND object_id={id}));SELECT o.kind,hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version JOIN objects o ON o.id=e.object_id WHERE e.root={root} AND e.object_id={id};"),false)},
       "integrity" if p.is_empty()=>{let result=execute(db,"PRAGMA integrity_check; PRAGMA foreign_key_check;",false)?;if result.trim()!="ok"{return Err(format!("integrity check failed: {result}"))}Ok(result)},
