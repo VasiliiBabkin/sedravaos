@@ -2,7 +2,7 @@
 
 Research project for a data-centric operating environment and, conditionally, a standalone operating system.
 
-**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (99 ordinary groups, 7 stress phases in R4-004). No bootable OS, security proof or performance claims.**
+**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (115 cumulative verified groups/tests; 72 rerun and 7 stress phases in R4-005). No bootable OS, security proof or performance claims.**
 
 ## Project constitution
 
@@ -47,6 +47,8 @@ See [research specification](docs/R0.md) for hypotheses and gates. The first hos
 - [R4-003: durable object-write receipts](docs/experiments/R4-003.md).
 
 - [R4-004: typed guest ABI](docs/experiments/R4-004.md) and [SDR1 wire specification](docs/GUEST-ABI.md).
+
+- [R4-005: real Sedrava runtime integration](docs/experiments/R4-005.md) and [adapter sources](integration/sedrava/README.md).
 
 ## Non-goals
 
