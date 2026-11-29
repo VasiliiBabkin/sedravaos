@@ -86,6 +86,23 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
         assert call("integrity")=="ok";ck("database integrity")
     finally:stop(p)
     p=start()
-    try:assert req("cap-read",independent,1)=="text|62657461";req("cap-read",child,1,code=1);ck("restart preserves authority and data")
+    try:
+        assert req("cap-read",independent,1)=="text|62657461";req("cap-read",child,1,code=1);ck("restart preserves authority and data")
+        writer=call("admin-issue",1,3)
+        args=("f"*64,2,1,"text","receipt",writer)
+        body=wire("cap-put-once",*args)
+        disconnect="import socket,sys;s=socket.socket(socket.AF_UNIX);s.connect(sys.argv[1]);s.sendall(sys.stdin.buffer.read());s.close()"
+        result=run(guest,sys.executable,"-c",disconnect,sock,data=body);assert result.returncode==0
+        deadline=time.monotonic()+5
+        while call("head").split("|")[0]!="3":
+            assert time.monotonic()<deadline,"request not committed"
+            time.sleep(.05)
     finally:stop(p)
-print("14 groups PASS")
+    p=start()
+    try:
+        assert req("cap-put-once",*args)=="COMMITTED|3"
+        assert call("head").split("|")[0]=="3"
+        assert req("cap-read",independent,1)=="text|72656365697074"
+        ck("socket disconnected before response; replay after broker restart")
+    finally:stop(p)
+print("15 groups PASS")
