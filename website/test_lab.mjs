@@ -13,10 +13,10 @@ class Node {
  get lastChild(){const n=this.children.at(-1);if(n)n.remove=()=>this.children.pop();return n}
 }
 const ids=new Map(), get=s=>{if(!ids.has(s))ids.set(s,new Node(s));return ids.get(s)};
-const modes=["time","rights","flow","broker","receipt"].map(mode=>Object.assign(new Node("button"),{dataset:{mode}}));
-const reports=["r4005","adapter","r4004","abi","r4003","r4002","r4001","r1002","r2003","baseline","r2002","r2001","r1001"].map(doc=>Object.assign(new Node("button"),{dataset:{doc}}));
+const modes=["time","rights","flow","broker","receipt","effects"].map(mode=>Object.assign(new Node("button"),{dataset:{mode}}));
+const reports=["r4006","book8","r4005","adapter","r4004","abi","r4003","r4002","r4001","r1002","r2003","baseline","r2002","r2001","r1001"].map(doc=>Object.assign(new Node("button"),{dataset:{doc}}));
 const document={querySelector:get,querySelectorAll:s=>s==="[data-mode]"?modes:reports,createElement:t=>new Node(t),createTextNode:t=>new Node("#text",t),createDocumentFragment:()=>new Node("#fragment")};
-const docs=JSON.parse(fs.readFileSync(process.argv[3],"utf8"));assert.equal(docs.length,24);
+const docs=JSON.parse(fs.readFileSync(process.argv[3],"utf8"));assert.equal(docs.length,26);
 const ctx=vm.createContext({document,URL,fetch:async url=>{assert.equal(url,"/library.json");return {ok:true,json:async()=>docs}}});
 vm.runInContext(fs.readFileSync(process.argv[2],"utf8"),ctx);
 await new Promise(r=>setImmediate(r));
@@ -31,8 +31,9 @@ modes[1].onclick();press(0);press(1);press(4);assert.match(result(),/разре�
 modes[2].onclick();press(0);press(1);press(2);assert.match(result(),/Разрешено/);press(3);assert.match(result(),/Отказ/);press(4);press(2);assert.match(result(),/Отказ/);pass("information flow and tightened policy");
 modes[3].onclick();press(1);assert.match(result(),/Разрешено/);press(0);press(1);assert.match(result(),/чужой UID/);press(0);press(4);press(1);assert.match(result(),/право отозвано/);press(2);assert.match(result(),/Отказ/);press(3);assert.match(result(),/Отказ/);pass("broker identity and authority distinction");
 modes[4].onclick();press(0);press(1);assert.match(result(),/COMMITTED\|2/);press(2);assert.match(result(),/Отказ/);press(3);press(1);assert.match(result(),/COMMITTED\|2/);press(4);press(1);assert.match(result(),/право отозвано/);pass("receipt replay, checkout and revocation");
-assert.equal(get("#doc-list").children.length,24);assert.match(get("#doc-source").href,/01-why\.md$/);pass("library loaded");
-get("#search").value="R2-003";get("#search").oninput();assert.ok(get("#doc-list").children.length>0&&get("#doc-list").children.length<24);pass("document search");
-reports[0].onclick();assert.match(get("#doc-source").href,/R4-005\.md$/);assert.ok(get("#library").scrolled);assert.equal(get("#doc-list").children.length,24);pass("journal navigation");
+modes[5].onclick();press(1);assert.match(result(),/Отказ/);press(0);press(1);press(4);assert.match(result(),/Исход неизвестен/);press(5);press(2);assert.match(result(),/Отказ/);get("#reset").onclick();press(0);press(1);press(0);press(0);press(2);assert.match(result(),/Отказ/);pass("effect uncertainty and policy epoch");
+assert.equal(get("#doc-list").children.length,26);assert.match(get("#doc-source").href,/01-why\.md$/);pass("library loaded");
+get("#search").value="R2-003";get("#search").oninput();assert.ok(get("#doc-list").children.length>0&&get("#doc-list").children.length<26);pass("document search");
+reports[0].onclick();assert.match(get("#doc-source").href,/R4-006\.md$/);assert.ok(get("#library").scrolled);assert.equal(get("#doc-list").children.length,26);pass("journal navigation");
 get("#search").value="absolutely-no-match-999";get("#search").oninput();assert.equal(get("#doc-count").textContent,"Документов: 0");pass("empty search");
 console.log(tests+" groups PASS");
