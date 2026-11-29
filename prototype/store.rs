@@ -9,6 +9,7 @@ mod broker;
 mod abi;
 #[cfg(target_os="linux")]
 mod effects;
+mod flow;
 // R1 engineering spike: trusted CLI, not a capability boundary.
 use std::{collections::HashSet, env, io::{self, Read, Write}, process::{Command, Stdio}};
 type Res<T> = Result<T, String>;
@@ -27,6 +28,7 @@ CREATE TABLE IF NOT EXISTS entries(root INTEGER REFERENCES roots(id), object_id 
 CREATE TABLE IF NOT EXISTS state(singleton INTEGER PRIMARY KEY CHECK(singleton=1), generation INTEGER NOT NULL CHECK(generation>=0), root INTEGER NOT NULL REFERENCES roots(id));
 CREATE TABLE IF NOT EXISTS caps(id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE NOT NULL, object_id INTEGER NOT NULL REFERENCES objects(id), rights INTEGER NOT NULL CHECK(rights BETWEEN 1 AND 15), parent TEXT REFERENCES caps(token), depth INTEGER NOT NULL DEFAULT 0 CHECK(depth BETWEEN 0 AND 16), revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN(0,1)));
 CREATE TABLE IF NOT EXISTS authority_events(seq INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL CHECK(action IN('write','revoke')), cap_id INTEGER NOT NULL REFERENCES caps(id));
+CREATE TABLE IF NOT EXISTS confidential(object_id INTEGER PRIMARY KEY REFERENCES objects(id));
 CREATE TABLE IF NOT EXISTS receipts(request_id TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL, generation INTEGER NOT NULL CHECK(generation>0));
 CREATE VIEW IF NOT EXISTS live_caps AS WITH RECURSIVE live(token,object_id,rights,depth) AS (
  SELECT token,object_id,rights,depth FROM caps WHERE parent IS NULL AND revoked=0 AND depth=0
@@ -75,7 +77,7 @@ fn put_sql(args:&[String],guarded:bool)->Res<(String,String)>{
     let mut rights=String::new();
     sql.push_str("INSERT INTO roots(parent) SELECT root FROM state; CREATE TEMP TABLE target(root INTEGER); INSERT INTO target VALUES(last_insert_rowid()); INSERT INTO entries SELECT (SELECT root FROM target),object_id,version FROM entries WHERE root=(SELECT root FROM state);\n");
     for (id,kind,value,cap) in changes {
-        if let Some(t)=cap {rights.push_str(&auth(&t,id,2));sql.push_str(&auth(&t,id,2));sql.push_str(&format!("INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root=(SELECT root FROM state) AND object_id={id})); INSERT INTO authority_events(action,cap_id) SELECT 'write',id FROM caps WHERE token='{t}';\n"));}
+        if let Some(t)=cap {rights.push_str(&auth(&t,id,2));rights.push_str(&flow::public_guard(id));sql.push_str(&auth(&t,id,2));sql.push_str(&flow::public_guard(id));sql.push_str(&format!("INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root=(SELECT root FROM state) AND object_id={id})); INSERT INTO authority_events(action,cap_id) SELECT 'write',id FROM caps WHERE token='{t}';\n"));}
         sql.push_str(&format!("INSERT OR IGNORE INTO objects VALUES({id},'{kind}'); INSERT INTO guard SELECT CASE WHEN kind='{kind}' THEN 1 ELSE 0 END FROM objects WHERE id={id}; INSERT INTO versions(object_id,payload) VALUES({id},X'{value}'); INSERT OR REPLACE INTO entries VALUES((SELECT root FROM target),{id},last_insert_rowid());\n"));
     }
     sql.push_str("UPDATE state SET root=(SELECT root FROM target),generation=generation+1;\n");
@@ -124,7 +126,7 @@ fn migrate_v2(db:&str)->Res<String>{
     conn.exec("BEGIN IMMEDIATE;")?;conn.exec(GUARD)?;
     conn.exec("INSERT INTO guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=2 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps'))=8 AND NOT EXISTS(SELECT 1 FROM sqlite_master WHERE name='receipts') THEN 1 ELSE 0 END);")?;
     if conn.exec("PRAGMA integrity_check; PRAGMA foreign_key_check;")?.trim()!="ok"{return Err("migration integrity failure".into())}
-    conn.exec("CREATE TABLE IF NOT EXISTS receipts(request_id TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL, generation INTEGER NOT NULL CHECK(generation>0)); PRAGMA user_version=3; COMMIT;")
+    conn.exec("CREATE TABLE IF NOT EXISTS confidential(object_id INTEGER PRIMARY KEY REFERENCES objects(id)); CREATE TABLE IF NOT EXISTS receipts(request_id TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL, generation INTEGER NOT NULL CHECK(generation>0)); PRAGMA user_version=3; COMMIT;")
 }
 // R=1 W=2 HISTORY=4 DELEGATE=8. The trusted CLI is NOT a sandbox.
 fn token(s:&str)->Res<String>{
@@ -170,12 +172,12 @@ fn revoke(db:&str,t:&str)->Res<String>{
 fn cap_read_snapshot(db:&str,t:&str,id:i64,root:Option<i64>)->Res<String>{
     let t=token(t)?;
     let (selector,m)=match root {Some(r)=>(r.to_string(),5),None=>("(SELECT root FROM state)".into(),1)};
-    execute(db,&format!("BEGIN IMMEDIATE; {GUARD} {} INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root={selector} AND object_id={id})); SELECT (SELECT generation FROM state),o.kind,hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version JOIN objects o ON o.id=e.object_id WHERE e.root={selector} AND e.object_id={id}; COMMIT;",auth(&t,id,m)),false)
+    execute(db,&format!("BEGIN IMMEDIATE; {GUARD} {} {} INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root={selector} AND object_id={id})); SELECT (SELECT generation FROM state),o.kind,hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version JOIN objects o ON o.id=e.object_id WHERE e.root={selector} AND e.object_id={id}; COMMIT;",auth(&t,id,m),flow::public_guard(id)),false)
 }
 fn cap_read(db:&str,t:&str,id:i64,root:Option<i64>)->Res<String>{
     let t=token(t)?;
     let (selector,m)=match root {Some(r)=>(r.to_string(),5),None=>("(SELECT root FROM state)".into(),1)};
-    execute(db,&format!("BEGIN IMMEDIATE; {GUARD} {} INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root={selector} AND object_id={id})); SELECT o.kind,hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version JOIN objects o ON o.id=e.object_id WHERE e.root={selector} AND e.object_id={id}; COMMIT;",auth(&t,id,m)),false)
+    execute(db,&format!("BEGIN IMMEDIATE; {GUARD} {} {} INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root={selector} AND object_id={id})); SELECT o.kind,hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version JOIN objects o ON o.id=e.object_id WHERE e.root={selector} AND e.object_id={id}; COMMIT;",auth(&t,id,m),flow::public_guard(id)),false)
 }
 // Pipe-only guest-shaped request transport. Not an authentication/isolation boundary.
 fn request()->Res<Vec<String>>{
@@ -190,7 +192,7 @@ fn parse_request(bytes:&[u8])->Res<Vec<String>>{
     let text=std::str::from_utf8(bytes).map_err(|_|"invalid request encoding")?;
     let mut lines=text.split_terminator('\n');
     let cmd=lines.next().ok_or("missing command")?;
-    if !matches!(cmd,"cap-read"|"cap-history"|"cap-put"|"cap-delegate"|"cap-put-once"|"effect-propose"){return Err("request command denied".into())}
+    if !matches!(cmd,"cap-read"|"cap-history"|"cap-put"|"cap-delegate"|"cap-put-once"|"effect-propose"|"flow-copy"){return Err("request command denied".into())}
     let mut fields=vec![cmd.to_owned()];
     for line in lines{
         if fields.len()>=131 || line.len()>131072 || line.len()%2!=0 || !line.bytes().all(|b|b.is_ascii_hexdigit()){return Err("invalid request field".into())}
@@ -205,6 +207,7 @@ fn guest_dispatch(db:&str,body:&[u8])->Res<String>{
     match req[0].as_str(){
       #[cfg(target_os="linux")]
       "effect-propose"=>effects::propose(db,p),
+      "flow-copy"=>flow::copy(db,p),
       "cap-put-once"=>put_once(db,p,false),
       "cap-put"=>put(db,p,false,true),
       "cap-delegate" if p.len()==2=>delegate(db,&p[0],mask(&p[1])?),
@@ -235,6 +238,7 @@ fn run()->Res<String>{
       "test-effect-before" if p.len()==1=>effects::dispatch(db,&p[0],1),
       #[cfg(target_os="linux")]
       "test-effect-after" if p.len()==1=>effects::dispatch(db,&p[0],2),
+      "admin-classify" if p.len()==1=>flow::classify(db,&p[0]),
       "admin-migrate-v2" if p.is_empty()=>migrate_v2(db),
       "test-once-pause"=>put_once(db,p,true),
       "init" if p.is_empty()=>execute(db,SCHEMA,false),
@@ -242,6 +246,7 @@ fn run()->Res<String>{
       "put"=>put(db,p,false,false),
       #[cfg(target_os="linux")]
       "effect-propose"=>effects::propose(db,p),
+      "flow-copy"=>flow::copy(db,p),
       "cap-put-once"=>put_once(db,p,false),
       "cap-put"=>put(db,p,false,true),
       "admin-issue" if p.len()==2=>issue(db,num(&p[0])?,mask(&p[1])?),
