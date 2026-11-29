@@ -112,7 +112,7 @@ fn cap_read(db:&str,t:&str,id:i64,root:Option<i64>)->Res<String>{
     execute(db,&format!("BEGIN IMMEDIATE; {GUARD} {} INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root={selector} AND object_id={id})); SELECT o.kind,hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version JOIN objects o ON o.id=e.object_id WHERE e.root={selector} AND e.object_id={id}; COMMIT;",auth(&t,id,m)),false)
 }
 fn run()->Res<String>{
-    let a:Vec<String>=env::args().skip(1).collect(); if a.len()<2{return Err("store DB COMMAND [ARGS]".into())}
+    let a:Vec<String>=env::args_os().skip(1).map(|arg|arg.into_string().map_err(|_|"invalid UTF-8 argument".to_owned())).collect::<Res<Vec<_>>>()?; if a.len()<2{return Err("store DB COMMAND [ARGS]".into())}
     let db=&a[0];let cmd=a[1].as_str();let p=&a[2..];
     // File path and DB ownership are trusted administrative inputs in this spike.
     match cmd {
@@ -128,7 +128,7 @@ fn run()->Res<String>{
       "test-pause-put"=>put(db,p,true,false),
       "checkout" if p.len()==2=>{let gen=num(&p[0])?;let root=num(&p[1])?;execute(db,&format!("{}INSERT INTO guard VALUES((SELECT count(*) FROM roots WHERE id={root}));UPDATE state SET root={root},generation=generation+1;COMMIT;",begin(gen)),false)},
       "read" if p.len()==2=>{let root=num(&p[0])?;let id=num(&p[1])?;execute(db,&format!("{GUARD}INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root={root} AND object_id={id}));SELECT o.kind,hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version JOIN objects o ON o.id=e.object_id WHERE e.root={root} AND e.object_id={id};"),false)},
-      "integrity" if p.is_empty()=>execute(db,"PRAGMA integrity_check; PRAGMA foreign_key_check;",false),
+      "integrity" if p.is_empty()=>{let result=execute(db,"PRAGMA integrity_check; PRAGMA foreign_key_check;",false)?;if result.trim()!="ok"{return Err(format!("integrity check failed: {result}"))}Ok(result)},
       _=>Err("unknown command or wrong arguments".into())
     }
 }
