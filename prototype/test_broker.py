@@ -104,5 +104,11 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
         assert call("head").split("|")[0]=="3"
         assert req("cap-read",independent,1)=="text|72656365697074"
         ck("socket disconnected before response; replay after broker restart")
+        call("admin-effect-init");eid="e"*64
+        assert req("effect-propose",eid,1,independent)=="PROPOSED"
+        req("effect-propose",eid,1,independent,code=2,u=other)
+        req("effect-propose","d"*64,2,independent,code=1)
+        for cmd in ("admin-effect-init","admin-effect-policy","admin-effect-approve","admin-effect-dispatch","admin-effect-status","test-effect-before","test-effect-after"):req(cmd,eid,code=1)
+        assert call("admin-effect-status",eid)=="PROPOSED";ck("effect proposal only through authorized socket; admin controls denied")
     finally:stop(p)
-print("15 groups PASS")
+print("16 groups PASS")
