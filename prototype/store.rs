@@ -4,6 +4,9 @@
 mod sqlite;
 #[cfg(target_os="linux")]
 #[allow(unsafe_code)]
+mod hash;
+#[cfg(target_os="linux")]
+#[allow(unsafe_code)]
 mod broker;
 #[cfg(target_os="linux")]
 mod abi;
@@ -11,7 +14,7 @@ mod abi;
 mod effects;
 mod flow;
 // R1 engineering spike: trusted CLI, not a capability boundary.
-use std::{collections::HashSet, env, io::{self, Read, Write}, process::{Command, Stdio}};
+use std::{collections::HashSet, env, io::{self, Read, Write}};
 type Res<T> = Result<T, String>;
 const SCHEMA: &str = "
 PRAGMA foreign_keys=ON;
@@ -149,7 +152,11 @@ fn token(s:&str)->Res<String>{
     if s.len()!=64 || !s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)){return Err("invalid capability".into())}
     sha256(s.as_bytes())
 }
+#[cfg(target_os="linux")]
+fn sha256(bytes:&[u8])->Res<String>{hash::digest(bytes)}
+#[cfg(not(target_os="linux"))]
 fn sha256(bytes:&[u8])->Res<String>{
+    use std::process::{Command,Stdio};
     let mut c=Command::new("/usr/bin/sha256sum").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|e|e.to_string())?;
     let mut input=c.stdin.take().ok_or("hash stdin")?;
     if let Err(e)=input.write_all(bytes){let _=c.kill();let _=c.wait();return Err(e.to_string())}
