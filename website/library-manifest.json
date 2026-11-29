@@ -72,6 +72,18 @@
     "path": "docs/GUEST-ABI.md"
   },
   {
+    "id": "r5001",
+    "title": "R5-001 · Реальное рабочее пространство",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R5-001.md"
+  },
+  {
+    "id": "workspace",
+    "title": "Рабочее пространство · Запуск и команды",
+    "kind": "ПРОТОКОЛ",
+    "path": "integration/workspace/README.md"
+  },
+  {
     "id": "r4012",
     "title": "R4-012 · Оптимизация SHA-256 и посредника",
     "kind": "ОТЧЁТ",
