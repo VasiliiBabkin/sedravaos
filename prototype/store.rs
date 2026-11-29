@@ -19,7 +19,7 @@ BEGIN IMMEDIATE;
 CREATE TEMP TABLE init_guard(ok INTEGER NOT NULL CHECK(ok=1));
 INSERT INTO init_guard VALUES(CASE WHEN
  ((SELECT application_id FROM pragma_application_id)=0 AND (SELECT user_version FROM pragma_user_version)=0 AND NOT EXISTS(SELECT 1 FROM sqlite_master))
- OR ((SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=4 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps','receipts','confidential'))=10)
+ OR ((SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=5 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps','receipts','confidential','provenance'))=11)
  THEN 1 ELSE 0 END);
 CREATE TABLE IF NOT EXISTS objects(id INTEGER PRIMARY KEY CHECK(id>0), kind TEXT NOT NULL CHECK(kind IN ('text','int')));
 CREATE TABLE IF NOT EXISTS versions(id INTEGER PRIMARY KEY AUTOINCREMENT, object_id INTEGER NOT NULL REFERENCES objects(id), payload BLOB NOT NULL, UNIQUE(id,object_id));
@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS state(singleton INTEGER PRIMARY KEY CHECK(singleton=1
 CREATE TABLE IF NOT EXISTS caps(id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE NOT NULL, object_id INTEGER NOT NULL REFERENCES objects(id), rights INTEGER NOT NULL CHECK(rights BETWEEN 1 AND 15), parent TEXT REFERENCES caps(token), depth INTEGER NOT NULL DEFAULT 0 CHECK(depth BETWEEN 0 AND 16), revoked INTEGER NOT NULL DEFAULT 0 CHECK(revoked IN(0,1)));
 CREATE TABLE IF NOT EXISTS authority_events(seq INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL CHECK(action IN('write','revoke')), cap_id INTEGER NOT NULL REFERENCES caps(id));
 CREATE TABLE IF NOT EXISTS confidential(object_id INTEGER PRIMARY KEY REFERENCES objects(id));
+CREATE TABLE IF NOT EXISTS provenance(source INTEGER NOT NULL REFERENCES objects(id), target INTEGER NOT NULL REFERENCES objects(id), CHECK(source<>target), PRIMARY KEY(source,target)) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS receipts(request_id TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL, generation INTEGER NOT NULL CHECK(generation>0));
 CREATE VIEW IF NOT EXISTS live_caps AS WITH RECURSIVE live(token,object_id,rights,depth) AS (
  SELECT token,object_id,rights,depth FROM caps WHERE parent IS NULL AND revoked=0 AND depth=0
@@ -37,9 +38,9 @@ CREATE VIEW IF NOT EXISTS live_caps AS WITH RECURSIVE live(token,object_id,right
 INSERT INTO roots(id,parent) SELECT 1,NULL WHERE NOT EXISTS(SELECT 1 FROM state);
 INSERT OR IGNORE INTO state VALUES(1,0,1);
 PRAGMA application_id=1396986447;
-PRAGMA user_version=4;
+PRAGMA user_version=5;
 COMMIT;";
-const VERSION_GUARD: &str = "CREATE TEMP TABLE schema_guard(ok INTEGER NOT NULL CHECK(ok=1)); INSERT INTO schema_guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=4 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps','receipts','confidential'))=10 THEN 1 ELSE 0 END);\n";
+const VERSION_GUARD: &str = "CREATE TEMP TABLE schema_guard(ok INTEGER NOT NULL CHECK(ok=1)); INSERT INTO schema_guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=5 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps','receipts','confidential','provenance'))=11 THEN 1 ELSE 0 END);\n";
 const PREFIX: &str = "PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;\n";
 const GUARD: &str = "CREATE TEMP TABLE guard(ok INTEGER NOT NULL CHECK(ok=1));\n";
 fn num(s:&str)->Res<i64> { let n=s.parse::<i64>().map_err(|_|"invalid integer".to_string())?; if n<0 {return Err("negative integer".into())} Ok(n) }
@@ -131,17 +132,17 @@ fn put_once(db:&str,args:&[String],pause:bool)->Res<String>{
 fn migrate_v2(db:&str)->Res<String>{
     let conn=sqlite::Connection::open(db,false)?;conn.exec(PREFIX)?;
     conn.exec("BEGIN IMMEDIATE;")?;conn.exec(GUARD)?;
-    conn.exec("INSERT INTO guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=2 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps'))=8 AND NOT EXISTS(SELECT 1 FROM sqlite_master WHERE name IN ('receipts','confidential','effects','effect_meta')) THEN 1 ELSE 0 END);")?;
+    conn.exec("INSERT INTO guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=2 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps'))=8 AND NOT EXISTS(SELECT 1 FROM sqlite_master WHERE name IN ('receipts','confidential','effects','effect_meta','provenance')) THEN 1 ELSE 0 END);")?;
     if conn.exec("PRAGMA integrity_check; PRAGMA foreign_key_check;")?.trim()!="ok"{return Err("migration integrity failure".into())}
-    conn.exec("CREATE TABLE IF NOT EXISTS confidential(object_id INTEGER PRIMARY KEY REFERENCES objects(id)); CREATE TABLE IF NOT EXISTS receipts(request_id TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL, generation INTEGER NOT NULL CHECK(generation>0)); PRAGMA user_version=4; COMMIT;")
+    conn.exec("CREATE TABLE confidential(object_id INTEGER PRIMARY KEY REFERENCES objects(id)); CREATE TABLE receipts(request_id TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL, generation INTEGER NOT NULL CHECK(generation>0)); CREATE TABLE IF NOT EXISTS provenance(source INTEGER NOT NULL REFERENCES objects(id), target INTEGER NOT NULL REFERENCES objects(id), CHECK(source<>target), PRIMARY KEY(source,target)) WITHOUT ROWID; INSERT INTO confidential SELECT id FROM objects; PRAGMA user_version=5; COMMIT;")
 }
-// A labelled v3 database is upgraded in place only by a trusted offline operator.
-fn migrate_v3(db:&str)->Res<String>{
+// Unknown old copy relations cannot be reconstructed. Quarantine all existing identities.
+fn migrate_labelled(db:&str,version:i64)->Res<String>{
     let conn=sqlite::Connection::open(db,false)?;conn.exec(PREFIX)?;
     conn.exec("BEGIN IMMEDIATE;")?;conn.exec(GUARD)?;
-    conn.exec("INSERT INTO guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=3 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps','receipts','confidential'))=10 THEN 1 ELSE 0 END);")?;
+    conn.exec(&format!("INSERT INTO guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)={version} AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps','receipts','confidential'))=10 AND NOT EXISTS(SELECT 1 FROM sqlite_master WHERE name='provenance') THEN 1 ELSE 0 END);"))?;
     if conn.exec("PRAGMA integrity_check; PRAGMA foreign_key_check;")?.trim()!="ok"{return Err("migration integrity failure".into())}
-    conn.exec("PRAGMA user_version=4; COMMIT;")
+    conn.exec("CREATE TABLE IF NOT EXISTS provenance(source INTEGER NOT NULL REFERENCES objects(id), target INTEGER NOT NULL REFERENCES objects(id), CHECK(source<>target), PRIMARY KEY(source,target)) WITHOUT ROWID; INSERT OR IGNORE INTO confidential SELECT id FROM objects; PRAGMA user_version=5; COMMIT;")
 }
 // R=1 W=2 HISTORY=4 DELEGATE=8. The trusted CLI is NOT a sandbox.
 fn token(s:&str)->Res<String>{
@@ -257,7 +258,8 @@ fn run()->Res<String>{
       "test-effect-after" if p.len()==1=>effects::dispatch(db,&p[0],2),
       "admin-classify" if p.len()==1=>flow::classify(db,&p[0]),
       "admin-migrate-v2" if p.is_empty()=>migrate_v2(db),
-      "admin-migrate-v3" if p.is_empty()=>migrate_v3(db),
+      "admin-migrate-v3" if p.is_empty()=>migrate_labelled(db,3),
+      "admin-migrate-v4" if p.is_empty()=>migrate_labelled(db,4),
       "test-once-pause"=>put_once(db,p,true),
       "init" if p.is_empty()=>execute(db,SCHEMA,false),
       "head" if p.is_empty()=>execute(db,"SELECT generation,root FROM state;",false),
