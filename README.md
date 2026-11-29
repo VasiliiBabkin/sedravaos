@@ -4,6 +4,10 @@ Research project for a data-centric operating environment and, conditionally, a 
 
 **Status: R0 — research specification in progress. No working OS, security proof or performance results yet.**
 
+## Project constitution
+
+[CONSTITUTION.md](CONSTITUTION.md) is the governing project document. Its principles P01–P13 apply to every design, implementation and release. See also [security architecture](docs/SECURITY-ARCHITECTURE.md).
+
 ## Architecture declaration
 
 - Data first; programs second.
