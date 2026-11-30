@@ -28,10 +28,10 @@ try:
  for n in ("counter.png","stock.png","mobile.png"):
   f=out/n;st=f.lstat();assert stat.S_ISREG(st.st_mode) and st.st_nlink==1 and 1000<st.st_size<2_000_000 and f.read_bytes()[:8]==b"\x89PNG\r\n\x1a\n"
 finally:
- if p.poll() is None:p.send_signal(signal.SIGINT)
+ if p.poll() is None:p.terminate()
  try:stdout,stderr=p.communicate(timeout=30)
  except subprocess.TimeoutExpired:
-  p.kill();p.communicate();raise
+  p.kill();p.wait(timeout=5);p.stdout.close();p.stderr.close();raise
  script.unlink()
- # Root harness may exit by KeyboardInterrupt; its finally performs cleanup.
+ assert p.returncode==0,("workspace shutdown failed",p.returncode)
  print("WORKSPACE_CLOSED",flush=True)
