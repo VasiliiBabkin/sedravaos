@@ -1,0 +1,953 @@
+[
+  {
+    "model": "actual_kernel_cli",
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 69632,
+    "final_bytes": 270336,
+    "growth_bytes": 200704,
+    "new_map_rows": 16384,
+    "new_values": 128,
+    "journal_mode_observed": "delete",
+    "write": {
+      "p50_ms": 11.731,
+      "p95_ms": 18.3733
+    },
+    "historical_checks": 96,
+    "scope": "trusted put, no capability/receipt; process startup; production FULL, journal mode not changed"
+  },
+  {
+    "model": "copy",
+    "round": 1,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 24576,
+    "final_bytes": 225280,
+    "growth_bytes": 200704,
+    "new_map_rows": 16384,
+    "write": {
+      "p50_ms": 4.351,
+      "p95_ms": 7.5582
+    },
+    "history_read": {
+      "p50_ms": 0.0459,
+      "p95_ms": 0.1034
+    },
+    "current_read": {
+      "p50_ms": 0.0433,
+      "p95_ms": 0.0768
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "interval",
+    "round": 1,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 24576,
+    "final_bytes": 28672,
+    "growth_bytes": 4096,
+    "new_map_rows": 128,
+    "write": {
+      "p50_ms": 3.6664,
+      "p95_ms": 9.2411
+    },
+    "history_read": {
+      "p50_ms": 0.0429,
+      "p95_ms": 0.0738
+    },
+    "current_read": {
+      "p50_ms": 0.0416,
+      "p95_ms": 0.0804
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "tree",
+    "round": 1,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 24576,
+    "final_bytes": 49152,
+    "growth_bytes": 24576,
+    "new_map_rows": 1024,
+    "write": {
+      "p50_ms": 4.1919,
+      "p95_ms": 7.1613
+    },
+    "history_read": {
+      "p50_ms": 0.2674,
+      "p95_ms": 0.4284
+    },
+    "current_read": {
+      "p50_ms": 0.2771,
+      "p95_ms": 0.4653
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "merkle",
+    "round": 1,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 61440,
+    "final_bytes": 221184,
+    "growth_bytes": 159744,
+    "new_map_rows": 1024,
+    "write": {
+      "p50_ms": 4.7892,
+      "p95_ms": 9.0858
+    },
+    "history_read": {
+      "p50_ms": 0.3784,
+      "p95_ms": 0.5425
+    },
+    "current_read": {
+      "p50_ms": 0.3712,
+      "p95_ms": 0.7271
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "interval",
+    "round": 2,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 24576,
+    "final_bytes": 28672,
+    "growth_bytes": 4096,
+    "new_map_rows": 128,
+    "write": {
+      "p50_ms": 4.7155,
+      "p95_ms": 12.6174
+    },
+    "history_read": {
+      "p50_ms": 0.0561,
+      "p95_ms": 0.0957
+    },
+    "current_read": {
+      "p50_ms": 0.0509,
+      "p95_ms": 0.1018
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "tree",
+    "round": 2,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 24576,
+    "final_bytes": 49152,
+    "growth_bytes": 24576,
+    "new_map_rows": 1024,
+    "write": {
+      "p50_ms": 4.4473,
+      "p95_ms": 10.6622
+    },
+    "history_read": {
+      "p50_ms": 0.2798,
+      "p95_ms": 0.3899
+    },
+    "current_read": {
+      "p50_ms": 0.2788,
+      "p95_ms": 0.3671
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "merkle",
+    "round": 2,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 61440,
+    "final_bytes": 221184,
+    "growth_bytes": 159744,
+    "new_map_rows": 1024,
+    "write": {
+      "p50_ms": 5.0277,
+      "p95_ms": 12.592
+    },
+    "history_read": {
+      "p50_ms": 0.3264,
+      "p95_ms": 0.4685
+    },
+    "current_read": {
+      "p50_ms": 0.3186,
+      "p95_ms": 0.4769
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "copy",
+    "round": 2,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 24576,
+    "final_bytes": 225280,
+    "growth_bytes": 200704,
+    "new_map_rows": 16384,
+    "write": {
+      "p50_ms": 4.9227,
+      "p95_ms": 11.082
+    },
+    "history_read": {
+      "p50_ms": 0.0482,
+      "p95_ms": 0.0866
+    },
+    "current_read": {
+      "p50_ms": 0.0511,
+      "p95_ms": 0.0966
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "tree",
+    "round": 3,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 24576,
+    "final_bytes": 49152,
+    "growth_bytes": 24576,
+    "new_map_rows": 1024,
+    "write": {
+      "p50_ms": 4.7545,
+      "p95_ms": 13.621
+    },
+    "history_read": {
+      "p50_ms": 0.2742,
+      "p95_ms": 0.4273
+    },
+    "current_read": {
+      "p50_ms": 0.2641,
+      "p95_ms": 0.3831
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "merkle",
+    "round": 3,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 61440,
+    "final_bytes": 221184,
+    "growth_bytes": 159744,
+    "new_map_rows": 1024,
+    "write": {
+      "p50_ms": 6.0361,
+      "p95_ms": 13.5405
+    },
+    "history_read": {
+      "p50_ms": 0.4115,
+      "p95_ms": 0.6078
+    },
+    "current_read": {
+      "p50_ms": 0.3905,
+      "p95_ms": 0.5559
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "copy",
+    "round": 3,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 24576,
+    "final_bytes": 225280,
+    "growth_bytes": 200704,
+    "new_map_rows": 16384,
+    "write": {
+      "p50_ms": 6.0678,
+      "p95_ms": 15.6461
+    },
+    "history_read": {
+      "p50_ms": 0.0563,
+      "p95_ms": 0.1002
+    },
+    "current_read": {
+      "p50_ms": 0.0525,
+      "p95_ms": 0.0966
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "interval",
+    "round": 3,
+    "n": 128,
+    "edits": 128,
+    "initial_bytes": 24576,
+    "final_bytes": 28672,
+    "growth_bytes": 4096,
+    "new_map_rows": 128,
+    "write": {
+      "p50_ms": 3.765,
+      "p95_ms": 11.7561
+    },
+    "history_read": {
+      "p50_ms": 0.0472,
+      "p95_ms": 0.0916
+    },
+    "current_read": {
+      "p50_ms": 0.0467,
+      "p95_ms": 0.0833
+    },
+    "historical_checks": 480,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "actual_kernel_cli",
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 360448,
+    "final_bytes": 2170880,
+    "growth_bytes": 1810432,
+    "new_map_rows": 131072,
+    "new_values": 128,
+    "journal_mode_observed": "delete",
+    "write": {
+      "p50_ms": 15.1872,
+      "p95_ms": 20.2954
+    },
+    "historical_checks": 96,
+    "scope": "trusted put, no capability/receipt; process startup; production FULL, journal mode not changed"
+  },
+  {
+    "model": "copy",
+    "round": 1,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 73728,
+    "final_bytes": 1843200,
+    "growth_bytes": 1769472,
+    "new_map_rows": 131072,
+    "write": {
+      "p50_ms": 6.9206,
+      "p95_ms": 14.3834
+    },
+    "history_read": {
+      "p50_ms": 0.0634,
+      "p95_ms": 0.1382
+    },
+    "current_read": {
+      "p50_ms": 0.0599,
+      "p95_ms": 0.0961
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "interval",
+    "round": 1,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 73728,
+    "final_bytes": 81920,
+    "growth_bytes": 8192,
+    "new_map_rows": 128,
+    "write": {
+      "p50_ms": 3.7131,
+      "p95_ms": 6.82
+    },
+    "history_read": {
+      "p50_ms": 0.0562,
+      "p95_ms": 0.0874
+    },
+    "current_read": {
+      "p50_ms": 0.0526,
+      "p95_ms": 0.0798
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "tree",
+    "round": 1,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 90112,
+    "final_bytes": 114688,
+    "growth_bytes": 24576,
+    "new_map_rows": 1408,
+    "write": {
+      "p50_ms": 4.0332,
+      "p95_ms": 7.3187
+    },
+    "history_read": {
+      "p50_ms": 0.3322,
+      "p95_ms": 0.4647
+    },
+    "current_read": {
+      "p50_ms": 0.3264,
+      "p95_ms": 0.4003
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "merkle",
+    "round": 1,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 315392,
+    "final_bytes": 536576,
+    "growth_bytes": 221184,
+    "new_map_rows": 1408,
+    "write": {
+      "p50_ms": 6.5065,
+      "p95_ms": 13.6297
+    },
+    "history_read": {
+      "p50_ms": 0.3798,
+      "p95_ms": 0.6376
+    },
+    "current_read": {
+      "p50_ms": 0.3958,
+      "p95_ms": 0.5703
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "interval",
+    "round": 2,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 73728,
+    "final_bytes": 81920,
+    "growth_bytes": 8192,
+    "new_map_rows": 128,
+    "write": {
+      "p50_ms": 4.6243,
+      "p95_ms": 15.4287
+    },
+    "history_read": {
+      "p50_ms": 0.0476,
+      "p95_ms": 0.0985
+    },
+    "current_read": {
+      "p50_ms": 0.0449,
+      "p95_ms": 0.0688
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "tree",
+    "round": 2,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 90112,
+    "final_bytes": 114688,
+    "growth_bytes": 24576,
+    "new_map_rows": 1408,
+    "write": {
+      "p50_ms": 5.0786,
+      "p95_ms": 20.6081
+    },
+    "history_read": {
+      "p50_ms": 0.3737,
+      "p95_ms": 0.6387
+    },
+    "current_read": {
+      "p50_ms": 0.3608,
+      "p95_ms": 0.4601
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "merkle",
+    "round": 2,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 315392,
+    "final_bytes": 536576,
+    "growth_bytes": 221184,
+    "new_map_rows": 1408,
+    "write": {
+      "p50_ms": 5.7285,
+      "p95_ms": 9.2326
+    },
+    "history_read": {
+      "p50_ms": 0.4551,
+      "p95_ms": 0.6509
+    },
+    "current_read": {
+      "p50_ms": 0.4517,
+      "p95_ms": 0.5477
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "copy",
+    "round": 2,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 73728,
+    "final_bytes": 1843200,
+    "growth_bytes": 1769472,
+    "new_map_rows": 131072,
+    "write": {
+      "p50_ms": 8.7333,
+      "p95_ms": 16.9923
+    },
+    "history_read": {
+      "p50_ms": 0.0446,
+      "p95_ms": 0.0787
+    },
+    "current_read": {
+      "p50_ms": 0.0424,
+      "p95_ms": 0.0636
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "tree",
+    "round": 3,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 90112,
+    "final_bytes": 114688,
+    "growth_bytes": 24576,
+    "new_map_rows": 1408,
+    "write": {
+      "p50_ms": 3.7499,
+      "p95_ms": 6.9681
+    },
+    "history_read": {
+      "p50_ms": 0.2642,
+      "p95_ms": 0.4754
+    },
+    "current_read": {
+      "p50_ms": 0.2795,
+      "p95_ms": 0.5253
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "merkle",
+    "round": 3,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 315392,
+    "final_bytes": 536576,
+    "growth_bytes": 221184,
+    "new_map_rows": 1408,
+    "write": {
+      "p50_ms": 5.0915,
+      "p95_ms": 9.7417
+    },
+    "history_read": {
+      "p50_ms": 0.473,
+      "p95_ms": 0.6003
+    },
+    "current_read": {
+      "p50_ms": 0.4604,
+      "p95_ms": 0.6146
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "copy",
+    "round": 3,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 73728,
+    "final_bytes": 1843200,
+    "growth_bytes": 1769472,
+    "new_map_rows": 131072,
+    "write": {
+      "p50_ms": 7.609,
+      "p95_ms": 12.1902
+    },
+    "history_read": {
+      "p50_ms": 0.0542,
+      "p95_ms": 0.0871
+    },
+    "current_read": {
+      "p50_ms": 0.0515,
+      "p95_ms": 0.0768
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "interval",
+    "round": 3,
+    "n": 1024,
+    "edits": 128,
+    "initial_bytes": 73728,
+    "final_bytes": 81920,
+    "growth_bytes": 8192,
+    "new_map_rows": 128,
+    "write": {
+      "p50_ms": 4.3312,
+      "p95_ms": 10.408
+    },
+    "history_read": {
+      "p50_ms": 0.0486,
+      "p95_ms": 0.0756
+    },
+    "current_read": {
+      "p50_ms": 0.0478,
+      "p95_ms": 0.083
+    },
+    "historical_checks": 3168,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "actual_kernel_cli",
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 3969024,
+    "final_bytes": 11751424,
+    "growth_bytes": 7782400,
+    "new_map_rows": 524288,
+    "new_values": 128,
+    "journal_mode_observed": "delete",
+    "write": {
+      "p50_ms": 28.7472,
+      "p95_ms": 37.3605
+    },
+    "historical_checks": 96,
+    "scope": "trusted put, no capability/receipt; process startup; production FULL, journal mode not changed"
+  },
+  {
+    "model": "copy",
+    "round": 1,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 241664,
+    "final_bytes": 7421952,
+    "growth_bytes": 7180288,
+    "new_map_rows": 524288,
+    "write": {
+      "p50_ms": 13.0197,
+      "p95_ms": 19.3294
+    },
+    "history_read": {
+      "p50_ms": 0.0497,
+      "p95_ms": 0.1015
+    },
+    "current_read": {
+      "p50_ms": 0.0437,
+      "p95_ms": 0.0801
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "interval",
+    "round": 1,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 241664,
+    "final_bytes": 245760,
+    "growth_bytes": 4096,
+    "new_map_rows": 128,
+    "write": {
+      "p50_ms": 3.434,
+      "p95_ms": 5.1311
+    },
+    "history_read": {
+      "p50_ms": 0.0439,
+      "p95_ms": 0.0719
+    },
+    "current_read": {
+      "p50_ms": 0.0415,
+      "p95_ms": 0.0683
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "tree",
+    "round": 1,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 294912,
+    "final_bytes": 323584,
+    "growth_bytes": 28672,
+    "new_map_rows": 1664,
+    "write": {
+      "p50_ms": 3.8253,
+      "p95_ms": 6.8711
+    },
+    "history_read": {
+      "p50_ms": 0.456,
+      "p95_ms": 0.6973
+    },
+    "current_read": {
+      "p50_ms": 0.4757,
+      "p95_ms": 0.7696
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "merkle",
+    "round": 1,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 1175552,
+    "final_bytes": 1441792,
+    "growth_bytes": 266240,
+    "new_map_rows": 1664,
+    "write": {
+      "p50_ms": 5.9551,
+      "p95_ms": 11.0538
+    },
+    "history_read": {
+      "p50_ms": 0.5011,
+      "p95_ms": 0.8406
+    },
+    "current_read": {
+      "p50_ms": 0.4942,
+      "p95_ms": 0.6905
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "interval",
+    "round": 2,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 241664,
+    "final_bytes": 245760,
+    "growth_bytes": 4096,
+    "new_map_rows": 128,
+    "write": {
+      "p50_ms": 2.8282,
+      "p95_ms": 4.3175
+    },
+    "history_read": {
+      "p50_ms": 0.044,
+      "p95_ms": 0.0812
+    },
+    "current_read": {
+      "p50_ms": 0.0421,
+      "p95_ms": 0.0734
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "tree",
+    "round": 2,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 294912,
+    "final_bytes": 323584,
+    "growth_bytes": 28672,
+    "new_map_rows": 1664,
+    "write": {
+      "p50_ms": 3.9516,
+      "p95_ms": 6.9329
+    },
+    "history_read": {
+      "p50_ms": 0.4001,
+      "p95_ms": 0.504
+    },
+    "current_read": {
+      "p50_ms": 0.4072,
+      "p95_ms": 0.5755
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "merkle",
+    "round": 2,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 1175552,
+    "final_bytes": 1441792,
+    "growth_bytes": 266240,
+    "new_map_rows": 1664,
+    "write": {
+      "p50_ms": 5.2832,
+      "p95_ms": 8.1087
+    },
+    "history_read": {
+      "p50_ms": 0.4985,
+      "p95_ms": 0.7499
+    },
+    "current_read": {
+      "p50_ms": 0.4717,
+      "p95_ms": 0.6557
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "copy",
+    "round": 2,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 241664,
+    "final_bytes": 7421952,
+    "growth_bytes": 7180288,
+    "new_map_rows": 524288,
+    "write": {
+      "p50_ms": 13.2789,
+      "p95_ms": 18.4482
+    },
+    "history_read": {
+      "p50_ms": 0.0519,
+      "p95_ms": 0.0802
+    },
+    "current_read": {
+      "p50_ms": 0.0463,
+      "p95_ms": 0.0656
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "tree",
+    "round": 3,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 294912,
+    "final_bytes": 323584,
+    "growth_bytes": 28672,
+    "new_map_rows": 1664,
+    "write": {
+      "p50_ms": 4.8431,
+      "p95_ms": 8.317
+    },
+    "history_read": {
+      "p50_ms": 0.4068,
+      "p95_ms": 0.6245
+    },
+    "current_read": {
+      "p50_ms": 0.4128,
+      "p95_ms": 0.5109
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "merkle",
+    "round": 3,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 1175552,
+    "final_bytes": 1441792,
+    "growth_bytes": 266240,
+    "new_map_rows": 1664,
+    "write": {
+      "p50_ms": 5.6685,
+      "p95_ms": 11.4764
+    },
+    "history_read": {
+      "p50_ms": 0.5298,
+      "p95_ms": 0.7506
+    },
+    "current_read": {
+      "p50_ms": 0.5109,
+      "p95_ms": 0.6615
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "copy",
+    "round": 3,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 241664,
+    "final_bytes": 7421952,
+    "growth_bytes": 7180288,
+    "new_map_rows": 524288,
+    "write": {
+      "p50_ms": 12.7127,
+      "p95_ms": 17.7654
+    },
+    "history_read": {
+      "p50_ms": 0.0605,
+      "p95_ms": 0.0854
+    },
+    "current_read": {
+      "p50_ms": 0.0521,
+      "p95_ms": 0.0712
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  },
+  {
+    "model": "interval",
+    "round": 3,
+    "n": 4096,
+    "edits": 128,
+    "initial_bytes": 241664,
+    "final_bytes": 245760,
+    "growth_bytes": 4096,
+    "new_map_rows": 128,
+    "write": {
+      "p50_ms": 3.101,
+      "p95_ms": 5.1182
+    },
+    "history_read": {
+      "p50_ms": 0.0596,
+      "p95_ms": 0.0908
+    },
+    "current_read": {
+      "p50_ms": 0.0563,
+      "p95_ms": 0.0905
+    },
+    "historical_checks": 12384,
+    "journal": "DELETE/EXTRA",
+    "scope": "isolated mapping model; no authorization, receipts, GC, or branch workloads"
+  }
+]
