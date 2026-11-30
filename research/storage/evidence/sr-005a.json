@@ -1,0 +1,13 @@
+{
+  "new_commits": 8192,
+  "window_per_stream": 16,
+  "stream_limit": 8,
+  "peak_receipts_total": 17,
+  "remaining_receipts": 1,
+  "elapsed_seconds": 66.522,
+  "commit_p50_ms": 5.461,
+  "commit_p95_ms": 17.4089,
+  "process_crashes": 4,
+  "groups": 13,
+  "scope": "synthetic single-object state, no v5/v6 integration; client ack trust; no external effects"
+}
