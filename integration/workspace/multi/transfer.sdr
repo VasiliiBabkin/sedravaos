@@ -1,0 +1,19 @@
+app "Warehouse Transfer"
+state left = 10
+state right = 20
+action move:
+    left = left - 5
+    right = right + 5
+action return_goods:
+    left = left + 5
+    right = right - 5
+rule left >= 0 and right >= 0
+rule left + right == 30
+test move_once: move -> left == 5 and right == 25
+test return_once: move, return_goods -> left == 10 and right == 20
+screen main:
+    text "Two warehouses, one transaction"
+    value left
+    value right
+    button "Move 5 to right" -> move
+    button "Return 5 to left" -> return_goods
