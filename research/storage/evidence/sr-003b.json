@@ -1,0 +1,878 @@
+[
+  {
+    "model": "copy",
+    "n": 1024,
+    "mode": "linear",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 2736128,
+    "new_map_rows": 196608,
+    "write": {
+      "p50_ms": 8.30038,
+      "p95_ms": 17.13648
+    },
+    "read": {
+      "p50_ms": 0.05283,
+      "p95_ms": 0.08193
+    },
+    "checks": 3650
+  },
+  {
+    "model": "delta",
+    "n": 1024,
+    "mode": "linear",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 12288,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 3.60329,
+      "p95_ms": 8.12568
+    },
+    "read": {
+      "p50_ms": 0.2132,
+      "p95_ms": 0.37858
+    },
+    "checks": 3650
+  },
+  {
+    "model": "checkpoint32",
+    "n": 1024,
+    "mode": "linear",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 98304,
+    "new_map_rows": 6428,
+    "write": {
+      "p50_ms": 3.44021,
+      "p95_ms": 6.67759
+    },
+    "read": {
+      "p50_ms": 0.0915,
+      "p95_ms": 0.16057
+    },
+    "checks": 3650
+  },
+  {
+    "model": "page",
+    "n": 1024,
+    "mode": "linear",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 118784,
+    "new_map_rows": 1452,
+    "write": {
+      "p50_ms": 3.48921,
+      "p95_ms": 6.18791
+    },
+    "read": {
+      "p50_ms": 0.22469,
+      "p95_ms": 0.32991
+    },
+    "checks": 3650
+  },
+  {
+    "model": "hashed_page",
+    "n": 1024,
+    "mode": "linear",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 294912,
+    "new_map_rows": 1452,
+    "write": {
+      "p50_ms": 5.29482,
+      "p95_ms": 9.62016
+    },
+    "read": {
+      "p50_ms": 0.30118,
+      "p95_ms": 0.41846
+    },
+    "checks": 3650
+  },
+  {
+    "model": "delta",
+    "n": 1024,
+    "mode": "linear",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 12288,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 3.4454,
+      "p95_ms": 7.39447
+    },
+    "read": {
+      "p50_ms": 0.20663,
+      "p95_ms": 0.414
+    },
+    "checks": 3650
+  },
+  {
+    "model": "checkpoint32",
+    "n": 1024,
+    "mode": "linear",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 98304,
+    "new_map_rows": 6428,
+    "write": {
+      "p50_ms": 3.91047,
+      "p95_ms": 11.47535
+    },
+    "read": {
+      "p50_ms": 0.09264,
+      "p95_ms": 0.14256
+    },
+    "checks": 3650
+  },
+  {
+    "model": "page",
+    "n": 1024,
+    "mode": "linear",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 118784,
+    "new_map_rows": 1452,
+    "write": {
+      "p50_ms": 3.64942,
+      "p95_ms": 6.51524
+    },
+    "read": {
+      "p50_ms": 0.23624,
+      "p95_ms": 0.32461
+    },
+    "checks": 3650
+  },
+  {
+    "model": "hashed_page",
+    "n": 1024,
+    "mode": "linear",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 294912,
+    "new_map_rows": 1452,
+    "write": {
+      "p50_ms": 5.23844,
+      "p95_ms": 9.72489
+    },
+    "read": {
+      "p50_ms": 0.27684,
+      "p95_ms": 0.41102
+    },
+    "checks": 3650
+  },
+  {
+    "model": "copy",
+    "n": 1024,
+    "mode": "linear",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 2736128,
+    "new_map_rows": 196608,
+    "write": {
+      "p50_ms": 6.64985,
+      "p95_ms": 10.73886
+    },
+    "read": {
+      "p50_ms": 0.04288,
+      "p95_ms": 0.06814
+    },
+    "checks": 3650
+  },
+  {
+    "model": "v5_cli",
+    "n": 1024,
+    "mode": "fork",
+    "writes": 192,
+    "forks": 38,
+    "max_lineage": 19,
+    "growth_bytes": 2781184,
+    "write": {
+      "p50_ms": 15.77206,
+      "p95_ms": 22.46348
+    },
+    "checkout": {
+      "p50_ms": 9.71211,
+      "p95_ms": 14.89547
+    },
+    "checks": 578
+  },
+  {
+    "model": "copy",
+    "n": 1024,
+    "mode": "fork",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 19,
+    "growth_bytes": 2732032,
+    "new_map_rows": 196608,
+    "write": {
+      "p50_ms": 7.11156,
+      "p95_ms": 10.33204
+    },
+    "read": {
+      "p50_ms": 0.04682,
+      "p95_ms": 0.07911
+    },
+    "checks": 3650
+  },
+  {
+    "model": "delta",
+    "n": 1024,
+    "mode": "fork",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 19,
+    "growth_bytes": 12288,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 3.81125,
+      "p95_ms": 6.16582
+    },
+    "read": {
+      "p50_ms": 0.08698,
+      "p95_ms": 0.13473
+    },
+    "checks": 3650
+  },
+  {
+    "model": "checkpoint32",
+    "n": 1024,
+    "mode": "fork",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 19,
+    "growth_bytes": 12288,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 3.13064,
+      "p95_ms": 5.51805
+    },
+    "read": {
+      "p50_ms": 0.0908,
+      "p95_ms": 0.16524
+    },
+    "checks": 3650
+  },
+  {
+    "model": "page",
+    "n": 1024,
+    "mode": "fork",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 19,
+    "growth_bytes": 118784,
+    "new_map_rows": 1460,
+    "write": {
+      "p50_ms": 3.92841,
+      "p95_ms": 7.89884
+    },
+    "read": {
+      "p50_ms": 0.21135,
+      "p95_ms": 0.32423
+    },
+    "checks": 3650
+  },
+  {
+    "model": "hashed_page",
+    "n": 1024,
+    "mode": "fork",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 19,
+    "growth_bytes": 299008,
+    "new_map_rows": 1460,
+    "write": {
+      "p50_ms": 4.52034,
+      "p95_ms": 9.63116
+    },
+    "read": {
+      "p50_ms": 0.25434,
+      "p95_ms": 0.37369
+    },
+    "checks": 3650
+  },
+  {
+    "model": "delta",
+    "n": 1024,
+    "mode": "fork",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 19,
+    "growth_bytes": 12288,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 3.82276,
+      "p95_ms": 7.41962
+    },
+    "read": {
+      "p50_ms": 0.07988,
+      "p95_ms": 0.12226
+    },
+    "checks": 3650
+  },
+  {
+    "model": "checkpoint32",
+    "n": 1024,
+    "mode": "fork",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 19,
+    "growth_bytes": 12288,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 3.27222,
+      "p95_ms": 6.11491
+    },
+    "read": {
+      "p50_ms": 0.05969,
+      "p95_ms": 0.11796
+    },
+    "checks": 3650
+  },
+  {
+    "model": "page",
+    "n": 1024,
+    "mode": "fork",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 19,
+    "growth_bytes": 118784,
+    "new_map_rows": 1460,
+    "write": {
+      "p50_ms": 4.14244,
+      "p95_ms": 6.85036
+    },
+    "read": {
+      "p50_ms": 0.24202,
+      "p95_ms": 0.38255
+    },
+    "checks": 3650
+  },
+  {
+    "model": "hashed_page",
+    "n": 1024,
+    "mode": "fork",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 19,
+    "growth_bytes": 299008,
+    "new_map_rows": 1460,
+    "write": {
+      "p50_ms": 4.78329,
+      "p95_ms": 8.24811
+    },
+    "read": {
+      "p50_ms": 0.25581,
+      "p95_ms": 0.36362
+    },
+    "checks": 3650
+  },
+  {
+    "model": "copy",
+    "n": 1024,
+    "mode": "fork",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 19,
+    "growth_bytes": 2732032,
+    "new_map_rows": 196608,
+    "write": {
+      "p50_ms": 6.92524,
+      "p95_ms": 11.18052
+    },
+    "read": {
+      "p50_ms": 0.05675,
+      "p95_ms": 0.07985
+    },
+    "checks": 3650
+  },
+  {
+    "model": "copy",
+    "n": 4096,
+    "mode": "linear",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 11067392,
+    "new_map_rows": 786432,
+    "write": {
+      "p50_ms": 12.99379,
+      "p95_ms": 17.15416
+    },
+    "read": {
+      "p50_ms": 0.0548,
+      "p95_ms": 0.08815
+    },
+    "checks": 12867
+  },
+  {
+    "model": "delta",
+    "n": 4096,
+    "mode": "linear",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 8192,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 4.38991,
+      "p95_ms": 9.50228
+    },
+    "read": {
+      "p50_ms": 0.27913,
+      "p95_ms": 0.50599
+    },
+    "checks": 12867
+  },
+  {
+    "model": "checkpoint32",
+    "n": 4096,
+    "mode": "linear",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 356352,
+    "new_map_rows": 24860,
+    "write": {
+      "p50_ms": 3.88228,
+      "p95_ms": 9.94515
+    },
+    "read": {
+      "p50_ms": 0.09569,
+      "p95_ms": 0.15833
+    },
+    "checks": 12867
+  },
+  {
+    "model": "page",
+    "n": 4096,
+    "mode": "linear",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 131072,
+    "new_map_rows": 2054,
+    "write": {
+      "p50_ms": 4.29346,
+      "p95_ms": 8.13511
+    },
+    "read": {
+      "p50_ms": 0.25811,
+      "p95_ms": 0.37987
+    },
+    "checks": 12867
+  },
+  {
+    "model": "hashed_page",
+    "n": 4096,
+    "mode": "linear",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 389120,
+    "new_map_rows": 2054,
+    "write": {
+      "p50_ms": 8.24357,
+      "p95_ms": 20.82016
+    },
+    "read": {
+      "p50_ms": 0.33434,
+      "p95_ms": 0.6257
+    },
+    "checks": 12867
+  },
+  {
+    "model": "delta",
+    "n": 4096,
+    "mode": "linear",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 8192,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 3.7228,
+      "p95_ms": 6.32639
+    },
+    "read": {
+      "p50_ms": 0.20488,
+      "p95_ms": 0.49159
+    },
+    "checks": 12867
+  },
+  {
+    "model": "checkpoint32",
+    "n": 4096,
+    "mode": "linear",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 356352,
+    "new_map_rows": 24860,
+    "write": {
+      "p50_ms": 3.00633,
+      "p95_ms": 4.89849
+    },
+    "read": {
+      "p50_ms": 0.08202,
+      "p95_ms": 0.14969
+    },
+    "checks": 12867
+  },
+  {
+    "model": "page",
+    "n": 4096,
+    "mode": "linear",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 131072,
+    "new_map_rows": 2054,
+    "write": {
+      "p50_ms": 4.30438,
+      "p95_ms": 7.88804
+    },
+    "read": {
+      "p50_ms": 0.27029,
+      "p95_ms": 0.3613
+    },
+    "checks": 12867
+  },
+  {
+    "model": "hashed_page",
+    "n": 4096,
+    "mode": "linear",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 389120,
+    "new_map_rows": 2054,
+    "write": {
+      "p50_ms": 5.30421,
+      "p95_ms": 9.21406
+    },
+    "read": {
+      "p50_ms": 0.30582,
+      "p95_ms": 0.39415
+    },
+    "checks": 12867
+  },
+  {
+    "model": "copy",
+    "n": 4096,
+    "mode": "linear",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 0,
+    "max_lineage": 192,
+    "growth_bytes": 11067392,
+    "new_map_rows": 786432,
+    "write": {
+      "p50_ms": 12.53087,
+      "p95_ms": 17.13472
+    },
+    "read": {
+      "p50_ms": 0.06933,
+      "p95_ms": 0.10596
+    },
+    "checks": 12867
+  },
+  {
+    "model": "v5_cli",
+    "n": 4096,
+    "mode": "fork",
+    "writes": 192,
+    "forks": 38,
+    "max_lineage": 25,
+    "growth_bytes": 11681792,
+    "write": {
+      "p50_ms": 28.34334,
+      "p95_ms": 39.61028
+    },
+    "checkout": {
+      "p50_ms": 10.06268,
+      "p95_ms": 18.38843
+    },
+    "checks": 579
+  },
+  {
+    "model": "copy",
+    "n": 4096,
+    "mode": "fork",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 25,
+    "growth_bytes": 11067392,
+    "new_map_rows": 786432,
+    "write": {
+      "p50_ms": 12.4242,
+      "p95_ms": 16.51718
+    },
+    "read": {
+      "p50_ms": 0.05997,
+      "p95_ms": 0.08742
+    },
+    "checks": 12867
+  },
+  {
+    "model": "delta",
+    "n": 4096,
+    "mode": "fork",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 25,
+    "growth_bytes": 8192,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 3.78938,
+      "p95_ms": 7.86789
+    },
+    "read": {
+      "p50_ms": 0.09123,
+      "p95_ms": 0.13371
+    },
+    "checks": 12867
+  },
+  {
+    "model": "checkpoint32",
+    "n": 4096,
+    "mode": "fork",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 25,
+    "growth_bytes": 8192,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 3.63853,
+      "p95_ms": 6.57263
+    },
+    "read": {
+      "p50_ms": 0.07567,
+      "p95_ms": 0.12098
+    },
+    "checks": 12867
+  },
+  {
+    "model": "page",
+    "n": 4096,
+    "mode": "fork",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 25,
+    "growth_bytes": 131072,
+    "new_map_rows": 2044,
+    "write": {
+      "p50_ms": 3.80321,
+      "p95_ms": 6.6426
+    },
+    "read": {
+      "p50_ms": 0.29956,
+      "p95_ms": 0.45504
+    },
+    "checks": 12867
+  },
+  {
+    "model": "hashed_page",
+    "n": 4096,
+    "mode": "fork",
+    "round": 1,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 25,
+    "growth_bytes": 393216,
+    "new_map_rows": 2044,
+    "write": {
+      "p50_ms": 4.46765,
+      "p95_ms": 8.03523
+    },
+    "read": {
+      "p50_ms": 0.33082,
+      "p95_ms": 0.47452
+    },
+    "checks": 12867
+  },
+  {
+    "model": "delta",
+    "n": 4096,
+    "mode": "fork",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 25,
+    "growth_bytes": 8192,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 3.20486,
+      "p95_ms": 5.48604
+    },
+    "read": {
+      "p50_ms": 0.07201,
+      "p95_ms": 0.09865
+    },
+    "checks": 12867
+  },
+  {
+    "model": "checkpoint32",
+    "n": 4096,
+    "mode": "fork",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 25,
+    "growth_bytes": 8192,
+    "new_map_rows": 304,
+    "write": {
+      "p50_ms": 3.73644,
+      "p95_ms": 7.68967
+    },
+    "read": {
+      "p50_ms": 0.092,
+      "p95_ms": 0.14172
+    },
+    "checks": 12867
+  },
+  {
+    "model": "page",
+    "n": 4096,
+    "mode": "fork",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 25,
+    "growth_bytes": 131072,
+    "new_map_rows": 2044,
+    "write": {
+      "p50_ms": 3.52119,
+      "p95_ms": 6.2359
+    },
+    "read": {
+      "p50_ms": 0.28959,
+      "p95_ms": 0.42865
+    },
+    "checks": 12867
+  },
+  {
+    "model": "hashed_page",
+    "n": 4096,
+    "mode": "fork",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 25,
+    "growth_bytes": 393216,
+    "new_map_rows": 2044,
+    "write": {
+      "p50_ms": 6.76519,
+      "p95_ms": 15.35828
+    },
+    "read": {
+      "p50_ms": 0.34247,
+      "p95_ms": 0.50249
+    },
+    "checks": 12867
+  },
+  {
+    "model": "copy",
+    "n": 4096,
+    "mode": "fork",
+    "round": 2,
+    "writes": 192,
+    "changed": 304,
+    "forks": 38,
+    "max_lineage": 25,
+    "growth_bytes": 11067392,
+    "new_map_rows": 786432,
+    "write": {
+      "p50_ms": 12.82717,
+      "p95_ms": 19.45202
+    },
+    "read": {
+      "p50_ms": 0.04591,
+      "p95_ms": 0.0835
+    },
+    "checks": 12867
+  }
+]
