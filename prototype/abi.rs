@@ -48,6 +48,7 @@ fn run(db:&str,req:Request)->Res<Vec<u8>>{
  }
 }
 pub fn dispatch(db:&str,body:&[u8])->(u8,Vec<u8>){
+ if body.starts_with(b"SDR1")&&matches!(body.get(4),Some(5..=8)){return crate::documents::dispatch(db,body)}
  // Status 3 is deliberately NOT "definitely not committed"; previous attempts
  // or an I/O error can leave an unknown outcome. Never return internal errors.
  match decode(body){Err(Error::Invalid)=>(1,vec![]),Err(Error::Unsupported)=>(2,vec![]),Ok(req)=>match run(db,req){Ok(v)=>(0,v),Err(_)=>(3,vec![])}}
