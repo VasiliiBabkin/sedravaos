@@ -74,6 +74,9 @@ See [research specification](docs/R0.md) for hypotheses and gates. The first hos
 
 - [R5-005: typed bindings and native note](docs/experiments/R5-005.md).
 
+- [Storage Research](docs/STORAGE-RESEARCH.md): first measured comparison of storage layouts, [SR-001–003](docs/experiments/SR-001-003.md).
+- [LDOC-OS-001 transport preflight](docs/experiments/LDOC-OS-001-PREFLIGHT.md): native document bytes through actual v5 ABI; full DocumentStore integration pending.
+
 ## Non-goals
 
 No claims of universal ransomware prevention, exactly-once arbitrary external effects, elimination of backups, or novelty solely from combining known concepts. No production deployment before independent review and empirical validation.
