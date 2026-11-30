@@ -1,0 +1,33 @@
+# SedravaOS Storage Research (SR)
+
+30.11.2026. Approved direction, no selection of final storage engine/layout. Constitution P01–P09, P12–P13 governs. Existing schema v5 and SDR1 remain reference; no silent security relaxation or migration. Data identity, contents, current authority, audit, receipts and effect state have distinct lifecycles.
+
+## Requirements
+
+- Preserve atomic multi-object commits, typed identity, monotonic generation, currently valid rights and confidentiality, history/forks without resurrecting authority, receipts across checkout. Never use content hash as capability.
+- Bound work, storage, read amplification, retention and recovery. No cross-security-domain deduplication by default; evaluate equality/timing leaks. A hash authenticates content only against a trusted expected digest; authenticated root and anti-rollback are separate problems.
+- Keep SQLite as baseline until the strongest semantically comparable layout and storage backend have been evaluated. Never compare a no-authority prototype as equivalent to the full kernel.
+- Measure actual file growth, peak transient disk, memory, p50/p95/p99, throughput, read/write amplification, recovery, and worst cases; document failures. Establish equal semantics before performance claims.
+- For durable operations explicitly select and verify journal settings. Candidate DELETE/EXTRA versus WAL/FULL, retain production v5 unchanged until crash qualification. Group commit may amortize sync, but never acknowledge before durability.
+- All destructive tests only on disposable dedicated virtual disks/VM images; no fault injection on production VDS block devices. Test process crash, VM crash with controlled cache, simulated block failure, independent backups and physical-power loss separately.
+
+## Program
+| ID | Work | Status |
+|---|---|---|
+| SR-001 | Actual v5 growth, baseline replay, storage cost | initial bounded experiment PASS |
+| SR-002 | Persistent fixed-domain tree over SQLite, immutable nodes | initial isolated experiment PASS; branch/dynamic-key/atomicity not qualified |
+| SR-003 | Compare indexed linear history, plain tree, hashed-node tree, strong branch-capable baseline | initial linear experiment PASS; branch, payload hash, authenticated root and adversarial workloads open |
+| SR-004 | Retention, reachability, compaction, GC, privacy, quota recovery | planned |
+| SR-005 | Receipt lifecycle: sequence/epoch/floor, conflict fingerprint, explicit expired/unknown, separate proof retention | planned |
+| SR-006 | Profile IPC, open/parse, auth, tree/SQL, sync, receipt response | planned |
+| SR-007 | Group commit, batch reads, concurrency and latency | planned |
+| SR-008 | Explicit journal profiles, VM/block fault campaigns, reproducible recovery | planned |
+| SR-009 | Atomic outbox and effect link, durable claim, reconciliation, unknown outcomes | planned |
+| SR-010 | Semantically equivalent strong SQLite baseline; decision and migration gate; optional SedravaSQL experiment | planned |
+
+SR-001–003 first report: [SR-001-003](experiments/SR-001-003.md). Next compare branch-capable candidates against equivalent branch workloads (historical fork, checkout, same object changed on siblings, hot/cold keys, variable sizes, batched updates); no production replacement based on linear trial.
+
+## Coordination with L-DOC
+Verified candidate Sedrava source branch commit 1aea87cafd35e9239832068dbc0e95c7bc01054a; released alpha.5 unchanged. DocumentStore contract: [LDOC-OS-001](https://github.com/VasiliiBabkin/sedrava/blob/1aea87cafd35e9239832068dbc0e95c7bc01054a/docs/SEDRAVAOS_L_DOC_STORAGE_TASK.ru.md). [Real v5 transport preflight](experiments/LDOC-OS-001-PREFLIGHT.md) passed for pre-existing writable objects only. New independent OS candidate must implement explicit create authority scoped to a document namespace, fresh IDs never reused across checkout, immutable segment type, manifest CAS, bounded all-or-nothing publication, current rights including all referenced versions, independent receipt inquiry and consistent snapshot read. Use real pinned native DocumentStore codec and actual runtime; reject missing cap, stale generation/version, duplicate IDs, orphan references, incorrect hash, oversized writes, ID collisions, wrong types, revoked authority. Do not treat trusted preallocation/upsert as create-only or expose SQL/host paths. Keep old note and transfer adapters. Separate preview branch, mandatory regressions and migration tests before merge. No automatic GC without explicit policy; uncommitted staging cannot be visible as published document.
+
+No further change to language needed for this immediate integration; the next language-side gate is true editor widget and efficient document representation after measured runtime workload, not required for transport. SedravaSQL receives contract and baseline workloads later, not a mandate to implement an unchosen layout. Sedravarch receives realistic cold history only after retention and workload are specified; no compression claims. Sedraweb unchanged.
