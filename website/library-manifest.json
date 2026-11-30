@@ -12,6 +12,12 @@
     "path": "book/manuscript/02-constitution.md"
   },
   {
+    "id": "book3",
+    "title": "Глава 3 · Что хранит компьютер?",
+    "kind": "РУКОПИСЬ",
+    "path": "book/manuscript/03-objects.md"
+  },
+  {
     "id": "book4",
     "title": "Глава 4 · Транзакции и восстановление",
     "kind": "РУКОПИСЬ",
@@ -76,6 +82,12 @@
     "title": "SDR1 · Интерфейс приложений",
     "kind": "СПЕЦИФИКАЦИЯ",
     "path": "docs/GUEST-ABI.md"
+  },
+  {
+    "id": "r5005",
+    "title": "R5-005 · Типизированные объекты и заметка",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R5-005.md"
   },
   {
     "id": "r5004",
