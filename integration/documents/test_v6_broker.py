@@ -144,14 +144,19 @@ with tempfile.TemporaryDirectory(prefix="sedra-v6-document.") as d:
   independent=admin("admin-doc-issue",1,7);assert snap(1,independent)[2]==maximum
   assert exchange(frame(7,1,independent)+bytes.fromhex("55"*32))==(3,b"")
   ck("root revocation cascades; checkout cannot resurrect rights; new grant cannot read original receipt")
+  # Establish a confirmed receipt under the still-live independent grant before classification.
+  live_frame=request(independent,1,"77"*32,6,v3,[(4000,b"new live revision")]);v5=received(exchange(live_frame),7)
+  live_receipt=frame(7,1,independent)+bytes.fromhex("77"*32)
+  assert received(exchange(live_receipt),7)==v5
   # Conservative doc-wide labels from any historical segment.
   admin("admin-classify",1000)
+  assert exchange(live_receipt)==(3,b"") and exchange(live_frame)==(3,b"")
   assert exchange(frame(5,1,independent))==(3,b"") and exchange(frame(8,1,independent)+u64(r3))==(3,b"")
-  assert exchange(request(independent,1,"77"*32,6,v3,[(4000,b"blocked")]))==(3,b"")
+  assert exchange(request(independent,1,"88"*32,7,v5,[(4001,b"blocked")]))==(3,b"")
   with sqlite3.connect(db) as x:
    assert x.execute("SELECT count(*) FROM doc_segments d LEFT JOIN confidential c ON c.object_id=d.segment WHERE d.doc=1 AND c.object_id IS NULL").fetchone()==(0,)
    assert x.execute("SELECT count(*) FROM confidential WHERE object_id=1").fetchone()==(1,)
-   assert x.execute("SELECT count(*) FROM doc_receipts").fetchone()==(4,)
+   assert x.execute("SELECT count(*) FROM doc_receipts").fetchone()==(5,)
   assert admin("integrity")=="ok";ck("classify historical segment quarantines all document versions and receipts; integrity")
   # Observer cannot invoke document profile.
   obs_sock=d+"/ipc/observer.sock";obs=subprocess.Popen([store,db,"broker-observe",obs_sock,str(guest)],**identity(owner),stdout=subprocess.PIPE,stderr=subprocess.PIPE,start_new_session=True)
