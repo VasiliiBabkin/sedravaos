@@ -1,0 +1,75 @@
+{
+  "keep": [
+    1,
+    75,
+    131,
+    171,
+    234,
+    235,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241
+  ],
+  "records": [
+    {
+      "model": "flat",
+      "before": {
+        "root_ids": 241,
+        "roots": 241,
+        "objects": 1104,
+        "payload": 2064,
+        "delta": 10371,
+        "receipts": 240
+      },
+      "after": {
+        "root_ids": 241,
+        "roots": 12,
+        "objects": 1104,
+        "payload": 1688,
+        "delta": 12455,
+        "receipts": 240
+      },
+      "bytes_before": 450560,
+      "bytes_after_transaction": 487424,
+      "bytes_after_vacuum": 389120,
+      "free_pages_before_vacuum": 15,
+      "compact_ms": 827.258,
+      "retained_value_checks": 12455,
+      "unavailable_roots": 229
+    },
+    {
+      "model": "rebase",
+      "before": {
+        "root_ids": 241,
+        "roots": 241,
+        "objects": 1104,
+        "payload": 2064,
+        "delta": 10371,
+        "receipts": 240
+      },
+      "after": {
+        "root_ids": 241,
+        "roots": 12,
+        "objects": 1104,
+        "payload": 1688,
+        "delta": 1723,
+        "receipts": 240
+      },
+      "bytes_before": 450560,
+      "bytes_after_transaction": 450560,
+      "bytes_after_vacuum": 249856,
+      "free_pages_before_vacuum": 44,
+      "compact_ms": 256.665,
+      "retained_value_checks": 12455,
+      "unavailable_roots": 229
+    }
+  ],
+  "crash": [
+    "before",
+    "after"
+  ],
+  "checks": "all retained roots and removed-root refusals, authority/receipt invariants, stale and pin denial"
+}
