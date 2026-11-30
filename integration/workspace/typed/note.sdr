@@ -1,0 +1,17 @@
+app "Note"
+state title = "Untitled"
+state body = ""
+state revision = 0
+action save: revision = revision + 1
+rule title != ""
+rule revision >= 0
+test initial: -> revision == 0
+test saved: save, save -> revision == 2
+screen main:
+    text "Object-backed note"
+    input title
+    input body
+    value title
+    value body
+    value revision
+    button "Save" -> save
