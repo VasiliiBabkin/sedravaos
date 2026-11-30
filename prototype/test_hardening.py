@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as d:
         return call("request",data=body,ok=ok)
     call("init");call("put",0,1,"text","alpha")
     with sqlite3.connect(db) as c:
-        assert c.execute("PRAGMA user_version").fetchone()==(5,)
+        assert c.execute("PRAGMA user_version").fetchone()==(6,)
         assert c.execute("PRAGMA application_id").fetchone()==(1396986447,)
     ck("schema identity")
     old=d+"/old.db"
@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as d:
     ck("unversioned DB rejected without migration")
     with sqlite3.connect(db) as c:c.execute("PRAGMA user_version=99")
     call("init",ok=False);call("head",ok=False)
-    with sqlite3.connect(db) as c:c.execute("PRAGMA user_version=5")
+    with sqlite3.connect(db) as c:c.execute("PRAGMA user_version=6")
     ck("future version rejected")
     root=call("admin-issue",1,15);digest=hashlib.sha256(root.encode()).hexdigest()
     with sqlite3.connect(db) as c:assert c.execute("SELECT token FROM caps").fetchall()==[(digest,)]
