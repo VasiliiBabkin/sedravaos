@@ -6,7 +6,8 @@ No public service, permanent accounts, or arbitrary guest code.
 import os,sys,pathlib,tempfile,pwd,grp,subprocess,select,signal,shutil,re,uuid,hashlib,time
 store,client=map(lambda p:str(pathlib.Path(p).resolve()),sys.argv[1:3])
 interactive=sys.argv[3:]==["--interactive"]
-assert len(sys.argv)==3 or interactive
+visual=sys.argv[3:] in (["--visual"],["--visual-test"])
+assert len(sys.argv)==3 or interactive or visual
 assert os.geteuid()==0
 owner=61061
 guests={"counter":None,"stock":None}
@@ -125,6 +126,13 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
   print("SESSION CLOSED")
  try:
   for n in guests:start(n)
+  if visual:
+   import visual as ui
+   def expired(_sig,_frame):raise TimeoutError("visual session lifetime exceeded")
+   previous=signal.signal(signal.SIGALRM,expired);signal.alarm(600)
+   try:ui.serve(invoke,act,admin,dirs,caps,test=sys.argv[3:]==["--visual-test"])
+   finally:signal.alarm(0);signal.signal(signal.SIGALRM,previous)
+   sys.exit(0)
   if interactive:
    # End before either anchor can expire and its UID can be recycled.
    def expired(_sig,_frame):raise TimeoutError("session lifetime exceeded")
