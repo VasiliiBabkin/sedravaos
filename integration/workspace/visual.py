@@ -1,5 +1,5 @@
 """R5-002 local trusted operator UI; no public deployment or arbitrary code."""
-import http.server, json, secrets, time, pathlib, http.client, threading, subprocess, socket
+import http.server, json, secrets, time, pathlib, http.client, threading, subprocess, socket, os, sys, pwd, grp, tempfile, shutil, ctypes, resource
 APPS={"counter":{"increment","decrement","reset"},"stock":{"receive","ship"}}
 HTML=pathlib.Path(__file__).with_name("desktop.html")
 class Workspace:
@@ -58,8 +58,22 @@ class Workspace:
    return 200,{"receipt":out,"view":self.view(name),"roots":self.roots}
   except (AssertionError,ValueError,OSError,RuntimeError,subprocess.SubprocessError):
    return 409,{"error":"not_confirmed","pending":name in self.blocked}
-def serve(invoke,act,admin,dirs,caps,test=False):
- w=Workspace(invoke,act,admin,dirs);w.caps=caps
+def front(fd,mode):
+ # Executed in a fresh interpreter without the parent address space/capability map.
+ assert os.getuid()==os.geteuid()!=0 and os.getgid()==os.getegid()!=0 and not os.getgroups()
+ libc=ctypes.CDLL(None,use_errno=True)
+ if libc.prctl(38,1,0,0,0)!=0:raise OSError("no_new_privs")
+ resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+ resource.setrlimit(resource.RLIMIT_NOFILE,(32,32))
+ resource.setrlimit(resource.RLIMIT_AS,(256*1024*1024,256*1024*1024))
+ channel=socket.socket(fileno=fd);channel.settimeout(40)
+ def dispatch(d):
+  raw=json.dumps(d,separators=(",",":")).encode()
+  if not 1<=len(raw)<=1024:return 400,{"error":"invalid_request"}
+  channel.sendall(raw)
+  reply=channel.recv(65536)
+  return json.loads(reply)
+ print("FRONT_UID="+str(os.geteuid()),flush=True)
  token=secrets.token_urlsafe(32);html=HTML.read_bytes();deadline=time.monotonic()+540
  class Handler(http.server.BaseHTTPRequestHandler):
   protocol_version="HTTP/1.0"
@@ -94,10 +108,10 @@ def serve(invoke,act,admin,dirs,caps,test=False):
     if len(raw)!=n:return self.send(400,{"error":"invalid_length"})
     d=json.loads(raw)
    except (ValueError,UnicodeError):return self.send(400,{"error":"invalid_json"})
-   status,out=w.dispatch(d);self.send(status,out)
+   status,out=dispatch(d);self.send(status,out)
  with http.server.HTTPServer(("127.0.0.1",0),Handler) as server:
   server.timeout=.5
-  if test:
+  if mode=='test':
    def checks():
     def req(data=None,headers=None,path="/api"):
      c=http.client.HTTPConnection("127.0.0.1",server.server_port,timeout=30)
@@ -149,3 +163,48 @@ def serve(invoke,act,admin,dirs,caps,test=False):
   else:
    print(f"Local only: http://127.0.0.1:{server.server_port}/#session={token}",flush=True)
    while time.monotonic()<deadline:server.handle_request()
+
+def serve(invoke,act,admin,dirs,caps,test=False):
+ # Root orchestrator only accepts bounded, allowlisted messages from its dedicated child.
+ # No HTTP parsing or arbitrary command execution in this control path.
+ w=Workspace(invoke,act,admin,dirs);w.caps=caps
+ uid=61064
+ for lookup in (pwd.getpwuid,grp.getgrgid):
+  try:lookup(uid);raise AssertionError("frontend identity assigned")
+  except KeyError:pass
+ for p in pathlib.Path("/proc").iterdir():
+  if p.name.isdigit():
+   try:assert p.stat().st_uid!=uid
+   except FileNotFoundError:pass
+ with tempfile.TemporaryDirectory(prefix="sedra-front-",dir="/tmp") as tmp:
+  os.chmod(tmp,0o755)
+  for name in ("visual.py","desktop.html"):
+   dst=pathlib.Path(tmp,name);shutil.copyfile(pathlib.Path(__file__).with_name(name),dst);dst.chmod(0o444)
+  parent,child=socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+  with parent,child:
+   p=subprocess.Popen([sys.executable,"-I","-B",tmp+"/visual.py","--front",str(child.fileno()),"test" if test else "serve"],user=uid,group=uid,extra_groups=[],umask=0o077,pass_fds=(child.fileno(),),stdin=subprocess.DEVNULL,env={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8"},cwd=tmp)
+   child.close();parent.settimeout(1)
+   deadline=time.monotonic()+550
+   try:
+    while time.monotonic()<deadline:
+     try:raw,_,flags,_=parent.recvmsg(1024)
+     except TimeoutError:
+      if p.poll() is not None:break
+      continue
+     if not raw:break
+     if flags&socket.MSG_TRUNC:out=(400,{"error":"too_large"})
+     else:
+      try:d=json.loads(raw)
+      except (ValueError,UnicodeError,RecursionError):out=(400,{"error":"invalid_json"})
+      else:out=w.dispatch(d)
+     body=json.dumps(out,separators=(",",":")).encode()
+     assert len(body)<65536
+     try:parent.sendall(body)
+     except (BrokenPipeError,ConnectionResetError):break
+    assert p.wait(timeout=10)==0
+   finally:
+    if p.poll() is None:p.kill();p.wait(timeout=5)
+
+if __name__=="__main__":
+ assert len(sys.argv)==4 and sys.argv[1]=="--front" and sys.argv[3] in ("test","serve")
+ front(int(sys.argv[2]),sys.argv[3])
