@@ -10,7 +10,7 @@ out.mkdir(mode=0o700);os.chown(out,rec.pw_uid,rec.pw_gid)
 # Browser script is trusted and copied outside the root-private source checkout.
 script=out.parent/"browser_check.py";assert not script.exists()
 shutil.copyfile(pathlib.Path(__file__).with_name("browser_check.py"),script);script.chmod(0o444)
-p=subprocess.Popen([sys.executable,"-u",str(pathlib.Path(__file__).with_name("test_workspace.py")),store,workspace,"--visual"],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+p=subprocess.Popen([sys.executable,"-u",str(pathlib.Path(__file__).with_name("test_workspace.py")),store,workspace,"--visual"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,bufsize=0)
 try:
  url=None
  for _ in range(5):
