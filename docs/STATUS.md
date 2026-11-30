@@ -1,6 +1,6 @@
 # Development status and synchronization checklist
 
-2026-11-30 — R5-005 plus SR-004A and LDOC-OS-001B evidence snapshot. Constitution P01–P13 is unchanged.
+2026-11-30 — R5-005 plus SR-005A and LDOC-OS-001C evidence snapshot. Constitution P01–P13 is unchanged.
 
 | Track | State | Next |
 |---|---|---|
@@ -17,7 +17,7 @@
 
 Every major increment: (1) cite constitution and hypothesis; (2) preserve exact source/test results and failures, run regression and stress gate; (3) update README, relevant specification/status, book, and report; (4) rebuild library snapshots and lab metrics, validate source hashes and public HTTPS assets; (5) document actual scope, blockers and remaining gaps. Do not equate simulation with OS execution. Do not expose experimental CLI to the web. No unsafe production deployment or hidden telemetry.
 
-[Latest document report](experiments/LDOC-OS-001B.md) · [Storage report](experiments/SR-004A.md) · [Constitution](../CONSTITUTION.md) · [Laboratory](https://os.virtreal.ru/) · [Manuscript](../book/README.md)
+[Latest document report](experiments/LDOC-OS-001C.md) · [Storage report](experiments/SR-005A.md) · [Constitution](../CONSTITUTION.md) · [Laboratory](https://os.virtreal.ru/) · [Manuscript](../book/README.md)
 
 ## Координация экосистемы (решение владельца, 30.11.2026)
 
@@ -48,3 +48,7 @@ Every major increment: (1) cite constitution and hypothesis; (2) preserve exact 
 ### SR-004A / LDOC-OS-001B
 
 Реальный native DocumentStore через SDR1 и v6-кандидат: 11/11 новых интеграционных групп, 6/6 unit, 81/81 выбранных регрессионных групп (включая адаптированный отказ миграции), двусторонний отказ реальных v5/v6 без изменения файлов. Изначальный тест hardening остановился на ожидаемой версии 5, исправлен только номер схемы; миграция не реализована. Основное ядро v5 не изменено. [Отчёт](experiments/LDOC-OS-001B.md). [SR-004A](experiments/SR-004A.md): отдельный опыт удаления 229 состояний, сохранение 12 и квитанций, компакция 440→244 КиБ, процессные аварии до/после COMMIT. Политика примерная, не принята по умолчанию, физическое удаление не доказано. Следующий приоритет: SR-005 компактный жизненный цикл квитанций, безопасный протокол миграции и генерация IDs, реальные аварии нового брокера. Sedrava, SedravaSQL, Sedravarch, Sedraweb пока не блокируют. Конституция неизменна. Старый счётчик 231 сохраняется; новые группы отдельно.
+
+### SR-005A / LDOC-OS-001C
+
+[SR-005A](experiments/SR-005A.md): отдельный SQLite-опыт 8192 новых подтверждённых операций, максимум 17 квитанций одновременно, 13 групп включая 4 SIGKILL. Подробности удаляются только после явного ACK, граница последовательности сохраняется; старые ID не исполняются. Не новая реализация WRITE_ONCE и не ограничение общего объёма истории. [LDOC-OS-001C](experiments/LDOC-OS-001C.md): копирующая офлайн-миграция 5/5, настоящий брокер v6 SIGKILL до/после COMMIT 2/2 и повтор 11/11. Основная ветка v5 неизменна, автоматическое переключение и обратная миграция не реализованы. Следующее: SR-006 профилирование; протокол последовательностей с текущими правами и устойчивым журналом клиента; crash/scale миграции, allocator. Смежные проекты пока не блокируют. Конституция сохранена. Старый счётчик 231 не изменён.
