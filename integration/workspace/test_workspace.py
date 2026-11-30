@@ -129,9 +129,10 @@ with tempfile.TemporaryDirectory(dir="/tmp") as d:
   if visual:
    import visual as ui
    def expired(_sig,_frame):raise TimeoutError("visual session lifetime exceeded")
-   previous=signal.signal(signal.SIGALRM,expired);signal.alarm(600)
+   def close_session(_sig,_frame):raise SystemExit(0)
+   previous=signal.signal(signal.SIGALRM,expired);previous_term=signal.signal(signal.SIGTERM,close_session);signal.alarm(600)
    try:ui.serve(invoke,act,admin,dirs,caps,test=sys.argv[3:]==["--visual-test"])
-   finally:signal.alarm(0);signal.signal(signal.SIGALRM,previous)
+   finally:signal.alarm(0);signal.signal(signal.SIGALRM,previous);signal.signal(signal.SIGTERM,previous_term)
    sys.exit(0)
   if interactive:
    # End before either anchor can expire and its UID can be recycled.
