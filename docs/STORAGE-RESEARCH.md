@@ -15,8 +15,8 @@
 | ID | Work | Status |
 |---|---|---|
 | SR-001 | Actual v5 growth, baseline replay, storage cost | initial bounded experiment PASS |
-| SR-002 | Persistent fixed-domain tree over SQLite, immutable nodes | initial isolated experiment PASS; branch/dynamic-key/atomicity not qualified |
-| SR-003 | Compare indexed linear history, plain tree, hashed-node tree, strong branch-capable baseline | initial linear experiment PASS; branch, payload hash, authenticated root and adversarial workloads open |
+| SR-002 | Persistent fixed-domain tree over SQLite, immutable nodes | fixed-domain paged tree and bounded fork experiment PASS; dynamic-key/atomicity not qualified |
+| SR-003 | Compare indexed linear history, plain tree, hashed-node tree, strong branch-capable baseline | initial linear and branch trials PASS; deep fork/dynamic key/security equivalence, authenticated root open |
 | SR-004 | Retention, reachability, compaction, GC, privacy, quota recovery | planned |
 | SR-005 | Receipt lifecycle: sequence/epoch/floor, conflict fingerprint, explicit expired/unknown, separate proof retention | planned |
 | SR-006 | Profile IPC, open/parse, auth, tree/SQL, sync, receipt response | planned |
@@ -25,9 +25,13 @@
 | SR-009 | Atomic outbox and effect link, durable claim, reconciliation, unknown outcomes | planned |
 | SR-010 | Semantically equivalent strong SQLite baseline; decision and migration gate; optional SedravaSQL experiment | planned |
 
-SR-001–003 first report: [SR-001-003](experiments/SR-001-003.md). Next compare branch-capable candidates against equivalent branch workloads (historical fork, checkout, same object changed on siblings, hot/cold keys, variable sizes, batched updates); no production replacement based on linear trial.
+SR-001–003 first report: [SR-001-003](experiments/SR-001-003.md). [SR-003B](experiments/SR-003B.md) completed 42 trials with branch histories and batched writes. Delta and checkpoint baselines remain strong candidates; no layout selected. Next deep forks crossing checkpoint boundaries, dynamic keys and large payloads, then SR-004 retention/GC. No production replacement based on bounded trials.
 
 ## Coordination with L-DOC
 Verified candidate Sedrava source branch commit 1aea87cafd35e9239832068dbc0e95c7bc01054a; released alpha.5 unchanged. DocumentStore contract: [LDOC-OS-001](https://github.com/VasiliiBabkin/sedrava/blob/1aea87cafd35e9239832068dbc0e95c7bc01054a/docs/SEDRAVAOS_L_DOC_STORAGE_TASK.ru.md). [Real v5 transport preflight](experiments/LDOC-OS-001-PREFLIGHT.md) passed for pre-existing writable objects only. New independent OS candidate must implement explicit create authority scoped to a document namespace, fresh IDs never reused across checkout, immutable segment type, manifest CAS, bounded all-or-nothing publication, current rights including all referenced versions, independent receipt inquiry and consistent snapshot read. Use real pinned native DocumentStore codec and actual runtime; reject missing cap, stale generation/version, duplicate IDs, orphan references, incorrect hash, oversized writes, ID collisions, wrong types, revoked authority. Do not treat trusted preallocation/upsert as create-only or expose SQL/host paths. Keep old note and transfer adapters. Separate preview branch, mandatory regressions and migration tests before merge. No automatic GC without explicit policy; uncommitted staging cannot be visible as published document.
 
 No further change to language needed for this immediate integration; the next language-side gate is true editor widget and efficient document representation after measured runtime workload, not required for transport. SedravaSQL receives contract and baseline workloads later, not a mandate to implement an unchosen layout. Sedravarch receives realistic cold history only after retention and workload are specified; no compression claims. Sedraweb unchanged.
+
+## Update: LDOC-OS-001A
+
+[Independent candidate](experiments/LDOC-OS-001A.md) uses actual pinned Rust codec/trait and transactional SQLite. Ten groups PASS, including creation, immutable segments, manifest CAS, scoped receipt and exact SIGKILL before/after commit, real competing processes. Separate schema and trusted test operator; v5 unchanged. Need v5-derived candidate with explicit namespace scope, document types, broker ABI, confidentiality/provenance, revocation and migration qualification. Do not reuse the candidate as production service. 56 selected v5 checks rerun PASS. No additional language/SQL/archive/browser task yet.
