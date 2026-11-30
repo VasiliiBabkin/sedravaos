@@ -1,5 +1,5 @@
 """R5-002 local trusted operator UI; no public deployment or arbitrary code."""
-import http.server, json, secrets, time, pathlib, http.client, threading, subprocess, socket, os, sys, pwd, grp, tempfile, shutil, ctypes, resource
+import http.server, json, secrets, time, pathlib, http.client, threading, subprocess, socket, os, sys, pwd, grp, tempfile, shutil, ctypes, resource, select
 APPS={"counter":{"increment","decrement","reset"},"stock":{"receive","ship"}}
 HTML=pathlib.Path(__file__).with_name("desktop.html")
 class Workspace:
@@ -73,7 +73,9 @@ def front(fd,mode):
   channel.sendall(raw)
   reply=channel.recv(65536)
   return json.loads(reply)
- print("FRONT_UID="+str(os.geteuid()),flush=True)
+ status=dict(line.split(":",1) for line in pathlib.Path("/proc/self/status").read_text().splitlines() if ":" in line)
+ assert int(status["CapEff"].strip(),16)==0 and status["NoNewPrivs"].strip()=="1"
+ print("FRONT_UID="+str(os.geteuid())+" CAPEFF=0 NNP=1",flush=True)
  token=secrets.token_urlsafe(32);html=HTML.read_bytes();deadline=time.monotonic()+540
  class Handler(http.server.BaseHTTPRequestHandler):
   protocol_version="HTTP/1.0"
@@ -112,6 +114,10 @@ def front(fd,mode):
  with http.server.HTTPServer(("127.0.0.1",0),Handler) as server:
   server.timeout=.5
   if mode=='test':
+   # Verify parent-side packet and schema limits independently of the HTTP parser.
+   channel.sendall(b"x"*1025);assert json.loads(channel.recv(65536))[0]==400
+   channel.sendall(b'{"op":"shell","app":"counter"}');assert json.loads(channel.recv(65536))[0]==400
+   print("PASS parent rejects oversized IPC and unlisted operation",flush=True)
    def checks():
     def req(data=None,headers=None,path="/api"):
      c=http.client.HTTPConnection("127.0.0.1",server.server_port,timeout=30)
@@ -159,10 +165,13 @@ def front(fd,mode):
     finally:server.shutdown()
    thread=threading.Thread(target=run);thread.start();server.serve_forever(poll_interval=.2);thread.join()
    if error:raise error[0]
-   print("6 visual bridge groups PASS",flush=True)
+   print("7 visual bridge groups PASS",flush=True)
   else:
    print(f"Local only: http://127.0.0.1:{server.server_port}/#session={token}",flush=True)
-   while time.monotonic()<deadline:server.handle_request()
+   while time.monotonic()<deadline:
+    # Exit promptly when orchestrator closes its private socket, even when idle.
+    if select.select([channel],[],[],0)[0] and channel.recv(1,socket.MSG_PEEK|socket.MSG_DONTWAIT)==b"":break
+    server.handle_request()
 
 def serve(invoke,act,admin,dirs,caps,test=False):
  # Root orchestrator only accepts bounded, allowlisted messages from its dedicated child.
