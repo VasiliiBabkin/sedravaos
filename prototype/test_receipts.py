@@ -47,14 +47,16 @@ with tempfile.TemporaryDirectory() as d:
     req(rid(9000),6,1,"text","full",cap2,ok=False);assert head()[0]==6
     ck("receipt budget fail closed")
     assert call("integrity")=="ok";ck("integrity")
-    # Synthetic v2 structure, no real deployed data or receipt history.
-    old=d+"/v2"
-    call("init") # existing v5 remains valid
+    # Fresh-only v6: legacy schemas require a separately qualified migration.
+    old=d+"/legacy"
+    call("init")
     with sqlite3.connect(db) as src, sqlite3.connect(old) as dst:src.backup(dst)
-    with sqlite3.connect(old) as c:c.execute("DROP TABLE receipts");c.execute("DROP TABLE confidential");c.execute("DROP TABLE provenance");c.execute("PRAGMA user_version=2")
+    with sqlite3.connect(old) as c:c.execute("PRAGMA user_version=5")
     original=db;db=old
-    call("head",ok=False);call("init",ok=False);call("admin-migrate-v2")
-    assert head()[0]==6 and count()==0 and call("integrity")=="ok";call("admin-migrate-v2",ok=False)
+    saved=pathlib.Path(old).read_bytes()
+    call("head",ok=False);call("init",ok=False)
+    for version in (2,3,4,5):call(f"admin-migrate-v{version}",ok=False)
+    assert pathlib.Path(old).read_bytes()==saved
     db=original
-    ck("explicit v2 migration preserves data; repeat denied")
+    ck("legacy schema denied without mutation; migration unavailable")
 print("13 groups PASS")
