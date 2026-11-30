@@ -2,7 +2,7 @@
 
 Research project for a data-centric operating environment and, conditionally, a standalone operating system.
 
-**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (202 cumulative completed groups/tests including negative reproductions; 17 workspace groups rerun in R5-002; prior R4-012 kernel stress evidence retained). No bootable OS, security proof or performance claims.**
+**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (207 cumulative completed groups/tests including negative reproductions; 22 workspace/HTTP/browser groups rerun in R5-003; prior R4-012 kernel stress evidence retained). No bootable OS, security proof or performance claims.**
 
 ## Project constitution
 
@@ -67,6 +67,8 @@ See [research specification](docs/R0.md) for hypotheses and gates. The first hos
 - [R5-001: real two-application workspace](docs/experiments/R5-001.md), [local interactive reproduction](integration/workspace/README.md).
 
 - [R5-002: local graphical workspace](docs/experiments/R5-002.md).
+
+- [R5-003: real Chromium verification and screenshots](docs/experiments/R5-003.md).
 
 ## Non-goals
 
