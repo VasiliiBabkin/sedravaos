@@ -72,6 +72,12 @@
     "path": "docs/GUEST-ABI.md"
   },
   {
+    "id": "r5003",
+    "title": "R5-003 · Chromium и реальные скриншоты",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R5-003.md"
+  },
+  {
     "id": "r5002",
     "title": "R5-002 · Локальная графическая оболочка",
     "kind": "ОТЧЁТ",
