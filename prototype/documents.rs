@@ -3,6 +3,14 @@
 //! No guest SQL, arbitrary filesystem paths, or implicit creation authority.
 use crate::{Res,sqlite,token,sha256,fresh,auth,GUARD,PREFIX,VERSION_GUARD,num};
 use std::collections::HashSet;
+// Test-only build; normal binary has no pause or environment hook.
+#[cfg(document_fault_fixture)]
+fn fault_barrier(phase:&str){
+ use std::io::Write;
+ if std::env::var("SEDRA_TEST_DOC_PAUSE").ok().as_deref()==Some(phase){
+  println!("{phase}");std::io::stdout().flush().unwrap();let mut line=String::new();let _=std::io::stdin().read_line(&mut line);
+ }
+}
 const MAX_PARTS:usize=31;
 const MAX_VALUE:usize=65536;
 const MAX_FRAME:usize=4_300_000;
@@ -126,7 +134,12 @@ fn publish(db:&str,p:Publish)->Res<Option<Vec<u8>>>{
  c.exec(&format!("INSERT INTO versions(object_id,payload) VALUES({},X'{}'); CREATE TEMP TABLE mv(v INTEGER); INSERT INTO mv VALUES(last_insert_rowid()); INSERT OR REPLACE INTO entries VALUES((SELECT root FROM target),{},(SELECT v FROM mv));",p.doc,hex(&p.manifest),p.doc))?;
  let v=integer(&c,"SELECT v FROM mv;")?;
  for (i,part) in p.parts.iter().enumerate(){c.exec(&format!("INSERT INTO doc_parts VALUES({v},{i},{});",part.id))?;}
- c.exec(&format!("UPDATE state SET root=(SELECT root FROM target),generation=generation+1; INSERT INTO authority_events(action,cap_id) SELECT 'write',id FROM caps WHERE token='{t}'; INSERT INTO doc_receipts SELECT '{}','{}',id,{},generation,{v} FROM caps,state WHERE token='{t}'; COMMIT;",p.request,p.digest,p.doc))?;
+ c.exec(&format!("UPDATE state SET root=(SELECT root FROM target),generation=generation+1; INSERT INTO authority_events(action,cap_id) SELECT 'write',id FROM caps WHERE token='{t}'; INSERT INTO doc_receipts SELECT '{}','{}',id,{},generation,{v} FROM caps,state WHERE token='{t}';",p.request,p.digest,p.doc))?;
+ #[cfg(document_fault_fixture)]
+ fault_barrier("BEFORE_COMMIT");
+ c.exec("COMMIT;")?;
+ #[cfg(document_fault_fixture)]
+ fault_barrier("AFTER_COMMIT");
  Ok(Some(committed(g+1,v)))
 }
 pub fn dispatch(db:&str,body:&[u8])->(u8,Vec<u8>){
