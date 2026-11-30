@@ -1,0 +1,25 @@
+# LDOC-OS-001A — Real native DocumentStore storage candidate
+
+30.11.2026. CONDITIONAL GO for isolated semantics; NO-GO for production or main broker integration. P01–P05, P08–P09, P12–P13. Existing kernel v5 remains unchanged. Separate preview branch [research/ldoc-store-preview](https://github.com/VasiliiBabkin/sedravaos/tree/research/ldoc-store-preview). Tested source 239dfe334c2007fcba63c7fd1d38e8998b834f61; blobs ldoc_store.rs a50d8d3c3f8a43f142c2bbb57e1d6f9555ef63ea, test_crash.py eebe4015da1aacc548ff5a4f7f0e84e310d1cdb2, unchanged sqlite.rs ae4a3baa8a16de9a67dc36e9b5368e05968ee458. Pinned language 1aea87cafd35e9239832068dbc0e95c7bc01054a. Cargo/rustc 1.100.0 from existing language toolchain, offline locked debug build, lock unchanged. Initial build/scenario job job_01M8PHH5KJ00J76AQAENXSGP8S exit 0. Final exact replay job job_01M8PHQKVX00XSH180M5BR1GR7 exit 0.
+
+## Semantics
+
+Rust implements actual Sedrava DocumentStore trait and calls pinned prepare, validate, restore, parse and transition. SQLite real independent durable backend, not a Mock or old v5 transport. New application_id 1396986448/schema 1. Trusted operator creates namespace and issues scoped opaque capability; no manifest/segments preprovisioned. READ/WRITE/HISTORY/CREATE bits 1/2/4/8, commit requires 11, history 5, receipt current 11 and original cap digest. Scope grants all segments referenced by that document; segment lookup also checks owner namespace and type. Segment IDs create-only globally across the independent schema, deny reuse or namespace collision. Manifest version CAS (None=create-only), global generation CAS, both under BEGIN IMMEDIATE. Codec validates whole batch including hashes, limits, order and UTF-8. All fresh segments, manifest version, head, generation, receipt in a single transaction. Explicit DELETE/EXTRA and foreign_keys ON verified per connection. Immutable triggers reject UPDATE/DELETE of segments, IDs and historical manifests. SHA256 digest of cap stored, original secret not printed except synthetic local fixture pipe. Request fingerprint canonical length-delimited fields; same request different payload rejected, exact replay returns original generation/version, receipt inquiry separate. No implicit retry, no authority rollback. Old revisions readable under current history grant. Bounds 8192 IDs, 4096 receipts; no GC. Namespace/cap issuance trusted fixture, not a general resource-management API.
+
+## Final results
+7 scenario groups plus 2 exact SIGKILL barriers and 1 real two-writer race = 10/10:
+1. Explicit create and cross-namespace refusal (readonly/no-create/other scope).
+2. Actual native two actions on mixed-language document, 1048637 bytes, 17 segments; atomic fresh create and byte-equivalent restore SHA256 5ff91902321fed087870d8dc17216a4c2c14a77eaf9d904c7a65dd8989496909; exact replay unchanged generation.
+3. Reopen persistent DB; correct receipt.
+4. Stale generation, wrong version, corrupted batch, duplicate IDs, changed payload under same request, reused segments all rejected without publication.
+5. Old revision preserved, history permission separate, direct SQL UPDATE/DELETE on immutable segment refused.
+6. 32-object batch, 2031616 bytes; beyond profile refusal, scope-bound receipt, missing receipt Unknown.
+7. Revocation blocks current/history/replay/receipt; independent new grant reads current document but not old cap receipt; integrity and foreign keys OK.
+8. Actual child SIGKILL after writes but before COMMIT: generation 0, no published segment/manifest/receipt.
+9. Actual child SIGKILL after successful COMMIT but before response: generation 1, all 16 segments and manifest, receipt exists, replay no duplicate.
+10. Two independent processes publish different 1 MiB candidates from same expected generation/version: exactly one COMMITTED, one CONFLICT, one complete stored payload and receipt, integrity OK.
+
+Prior v5 selected regression job job_01M8PHRE8000G29P01V0HBMWWF exit 0: 5 Rust unit tests, 11 core, 16 authority, 13 receipts, 11 flow groups = 56/56. Full old suite and stress phases not repeated; unchanged kernel hash 0ef4b814e05904d9d7a398f866039cf5323431b8.
+
+## Limits and next gate
+Separate trusted process, no actual guest ABI/broker, no per-segment independent cap, no general v5 object graph/checkout, no delegation/confidentiality/provenance/effects integration, no migration, no authenticated disk rollback/physical power loss, no adversarial guest/resource audit. Missing/denied receipt distinction leaks existence; no privacy claim. Not ready to merge or run on real data. Actual native Rust trait semantics and SQLite transaction tested, not full LDOC-OS-001. Next: separate v5-derived kernel candidate for explicit document object types and namespace-scoped rights, checked ABI, consistent bounded snapshot and receipt-only query with nondisclosing failures; regression tests for existing caps, confidentiality and checkout before migration. No language modification required for that gate. See branch README for reproduction.
