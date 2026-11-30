@@ -96,6 +96,18 @@
     "path": "docs/STORAGE-RESEARCH.md"
   },
   {
+    "id": "sr003b",
+    "title": "SR-003B · Ветвящаяся история",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/SR-003B.md"
+  },
+  {
+    "id": "ldoc001a",
+    "title": "LDOC-OS-001A · Неизменяемые сегменты",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/LDOC-OS-001A.md"
+  },
+  {
     "id": "sr001",
     "title": "SR-001–003 · Сравнение моделей хранения",
     "kind": "ОТЧЁТ",
