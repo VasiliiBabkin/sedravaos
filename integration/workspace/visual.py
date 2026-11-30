@@ -1,5 +1,5 @@
 """R5-002 local trusted operator UI; no public deployment or arbitrary code."""
-import http.server, json, secrets, time, pathlib, urllib.parse, http.client, threading
+import http.server, json, secrets, time, pathlib, http.client, threading, subprocess, socket
 APPS={"counter":{"increment","decrement","reset"},"stock":{"receive","ship"}}
 HTML=pathlib.Path(__file__).with_name("desktop.html")
 class Workspace:
@@ -56,7 +56,7 @@ class Workspace:
     raise
    self.blocked.discard(name);self.remember()
    return 200,{"receipt":out,"view":self.view(name),"roots":self.roots}
-  except (AssertionError,ValueError,OSError,RuntimeError):
+  except (AssertionError,ValueError,OSError,RuntimeError,subprocess.SubprocessError):
    return 409,{"error":"not_confirmed","pending":name in self.blocked}
 def serve(invoke,act,admin,dirs,caps,test=False):
  w=Workspace(invoke,act,admin,dirs);w.caps=caps
@@ -73,7 +73,8 @@ def serve(invoke,act,admin,dirs,caps,test=False):
    self.send_header("X-Content-Type-Options","nosniff");self.send_header("Referrer-Policy","no-referrer")
    self.send_header("X-Frame-Options","DENY")
    self.send_header("Content-Security-Policy","default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
-   self.end_headers();self.wfile.write(body)
+   try:self.end_headers();self.wfile.write(body)
+   except (BrokenPipeError,ConnectionResetError):pass
   def host_ok(self):
    return self.headers.get_all("Host")==[f"127.0.0.1:{server.server_port}"] and time.monotonic()<deadline
   def do_GET(self):
@@ -88,7 +89,10 @@ def serve(invoke,act,admin,dirs,caps,test=False):
    if len(lens)!=1 or not lens[0].isascii() or not lens[0].isdigit() or len(lens[0])>4:return self.send(400,{"error":"invalid_length"})
    n=int(lens[0])
    if not 1<=n<=1024:return self.send(413,{"error":"too_large"})
-   try:d=json.loads(self.rfile.read(n))
+   try:
+    raw=self.rfile.read(n)
+    if len(raw)!=n:return self.send(400,{"error":"invalid_length"})
+    d=json.loads(raw)
    except (ValueError,UnicodeError):return self.send(400,{"error":"invalid_json"})
    status,out=w.dispatch(d);self.send(status,out)
  with http.server.HTTPServer(("127.0.0.1",0),Handler) as server:
@@ -119,6 +123,14 @@ def serve(invoke,act,admin,dirs,caps,test=False):
     assert call("recover")[1]["receipt"]=="COMMITTED|2|1"
     assert call("history",root=2)[1]["history"]=="HISTORY root=2 count=0"
     print("PASS actual write, exact replay and historical read",flush=True)
+    # The test client sends a real request and disconnects without reading the reply.
+    payload=json.dumps({"op":"act","app":"counter","action":"increment"}).encode()
+    with socket.create_connection(("127.0.0.1",server.server_port),timeout=5) as sock:
+     sock.sendall((f"POST /api HTTP/1.0\r\nHost: 127.0.0.1:{server.server_port}\r\nOrigin: http://127.0.0.1:{server.server_port}\r\nX-Sedra-Session: {token}\r\nContent-Type: application/json\r\nContent-Length: {len(payload)}\r\n\r\n").encode()+payload)
+    assert call("view")[1]["widgets"][1]["value"]==2
+    assert call("recover")[1]["receipt"]=="COMMITTED|3|2"
+    assert call("view")[1]["widgets"][1]["value"]==2
+    print("PASS HTTP response discarded; recovery preserves one commit",flush=True)
     for i in range(5):assert call("act","stock",action="receive")[0]==200
     assert call("act","stock",action="receive")[0]==409 and call("view","stock")[1]["widgets"][1]["value"]==5
     assert call("act",action="ship")[0]==400
@@ -133,7 +145,7 @@ def serve(invoke,act,admin,dirs,caps,test=False):
     finally:server.shutdown()
    thread=threading.Thread(target=run);thread.start();server.serve_forever(poll_interval=.2);thread.join()
    if error:raise error[0]
-   print("5 visual bridge groups PASS",flush=True)
+   print("6 visual bridge groups PASS",flush=True)
   else:
    print(f"Local only: http://127.0.0.1:{server.server_port}/#session={token}",flush=True)
    while time.monotonic()<deadline:server.handle_request()
