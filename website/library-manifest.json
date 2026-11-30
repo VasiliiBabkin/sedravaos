@@ -96,6 +96,18 @@
     "path": "docs/STORAGE-RESEARCH.md"
   },
   {
+    "id": "sr004a",
+    "title": "SR-004A · Компакция истории",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/SR-004A.md"
+  },
+  {
+    "id": "ldoc001b",
+    "title": "LDOC-OS-001B · Документы через брокер v6",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/LDOC-OS-001B.md"
+  },
+  {
     "id": "sr003b",
     "title": "SR-003B · Ветвящаяся история",
     "kind": "ОТЧЁТ",
