@@ -42,6 +42,12 @@
     "path": "book/manuscript/08-effects.md"
   },
   {
+    "id": "book10",
+    "title": "Глава 10 · Цена первичности информации",
+    "kind": "РУКОПИСЬ",
+    "path": "book/manuscript/10-cost-of-data.md"
+  },
+  {
     "id": "toc",
     "title": "Оглавление книги",
     "kind": "РУКОПИСЬ",
@@ -82,6 +88,24 @@
     "title": "SDR1 · Интерфейс приложений",
     "kind": "СПЕЦИФИКАЦИЯ",
     "path": "docs/GUEST-ABI.md"
+  },
+  {
+    "id": "sr",
+    "title": "Storage Research · Программа исследований",
+    "kind": "ПЛАН",
+    "path": "docs/STORAGE-RESEARCH.md"
+  },
+  {
+    "id": "sr001",
+    "title": "SR-001–003 · Сравнение моделей хранения",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/SR-001-003.md"
+  },
+  {
+    "id": "ldocpre",
+    "title": "LDOC-OS-001 · Проверка транспорта документов",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/LDOC-OS-001-PREFLIGHT.md"
   },
   {
     "id": "r5005",
