@@ -17,7 +17,7 @@
 | SR-001 | Actual v5 growth, baseline replay, storage cost | initial bounded experiment PASS |
 | SR-002 | Persistent fixed-domain tree over SQLite, immutable nodes | fixed-domain paged tree and bounded fork experiment PASS; dynamic-key/atomicity not qualified |
 | SR-003 | Compare indexed linear history, plain tree, hashed-node tree, strong branch-capable baseline | initial linear and branch trials PASS; deep fork/dynamic key/security equivalence, authenticated root open |
-| SR-004 | Retention, reachability, compaction, GC, privacy, quota recovery | planned |
+| SR-004 | Retention, reachability, compaction, GC, privacy, quota recovery | isolated rebase/flat trial and process crash PASS; incremental GC, reader races, quota and erasure open |
 | SR-005 | Receipt lifecycle: sequence/epoch/floor, conflict fingerprint, explicit expired/unknown, separate proof retention | planned |
 | SR-006 | Profile IPC, open/parse, auth, tree/SQL, sync, receipt response | planned |
 | SR-007 | Group commit, batch reads, concurrency and latency | planned |
@@ -35,3 +35,9 @@ No further change to language needed for this immediate integration; the next la
 ## Update: LDOC-OS-001A
 
 [Independent candidate](experiments/LDOC-OS-001A.md) uses actual pinned Rust codec/trait and transactional SQLite. Ten groups PASS, including creation, immutable segments, manifest CAS, scoped receipt and exact SIGKILL before/after commit, real competing processes. Separate schema and trusted test operator; v5 unchanged. Need v5-derived candidate with explicit namespace scope, document types, broker ABI, confidentiality/provenance, revocation and migration qualification. Do not reuse the candidate as production service. 56 selected v5 checks rerun PASS. No additional language/SQL/archive/browser task yet.
+
+## Update: SR-004A / LDOC-OS-001B
+
+[SR-004A](experiments/SR-004A.md): 241 roots, 12 kept, 229 pruned; delta rebase + VACUUM 450560→249856 bytes. All retained values and crash barriers verified on isolated synthetic SQLite. Authority/receipt records are synthetic invariants, not actual capability enforcement; physical deletion not qualified. No final layout chosen. SR-005 receipt lifecycle now a priority along with incremental compaction and reader/pin races.
+
+[LDOC-OS-001B](experiments/LDOC-OS-001B.md): separate v5-derived v6 candidate supports actual document types, scoped creation, live revocation, classification, checked SDR1 and native DocumentStore. 11 integration groups, 6 unit tests, 81 selected regression groups plus real cross-schema refusal PASS. No migration or merge; fixed numeric IDs, no broker allocator, no durable native journal, no full stress or power-loss proof. Need migration and crash gates, then GUI. Main v5 unchanged. No new dependency task to other projects.
