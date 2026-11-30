@@ -80,6 +80,9 @@ See [research specification](docs/R0.md) for hypotheses and gates. The first hos
 - [SR-003B: branch-capable history comparison](docs/experiments/SR-003B.md).
 - [LDOC-OS-001A: isolated native DocumentStore candidate](docs/experiments/LDOC-OS-001A.md), separate experimental branch; no production replacement.
 
+- [LDOC-OS-001B: native document broker v6 candidate](docs/experiments/LDOC-OS-001B.md), fresh schema only, no migration.
+- [SR-004A: retention and compaction](docs/experiments/SR-004A.md), isolated research.
+
 ## Non-goals
 
 No claims of universal ransomware prevention, exactly-once arbitrary external effects, elimination of backups, or novelty solely from combining known concepts. No production deployment before independent review and empirical validation.
