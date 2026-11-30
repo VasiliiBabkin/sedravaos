@@ -172,6 +172,19 @@ fn main(){
  let a:Vec<_>=std::env::args().collect();assert_eq!(a.len(),3);let path=Path::new(&a[2]);match a[1].as_str(){
  "scenario"=>test_scenario(path),
  "fault-init"=>{let s=Store::open(path,true).unwrap();s.namespace("book").unwrap();let cap=s.issue("book",15).unwrap();println!("{}",hex(&cap.0));},
+ "race-a"|"race-b"|"race-check"=>{
+  let mut key=String::new();std::io::stdin().read_line(&mut key).unwrap();let cap=Cap(unhex(key.trim()).unwrap().try_into().unwrap());
+  let mut s=Store::open(path,false).unwrap();
+  if a[1]=="race-check"{
+   let ra=s.receipt(&cap,"race-a");let rb=s.receipt(&cap,"race-b");
+   let expected=match (ra,rb){(O::Committed{generation:1,manifest_version:1},O::Unknown)=>"A",(O::Unknown,O::Committed{generation:1,manifest_version:1})=>"B",_=>panic!("invalid receipts")};
+   assert_eq!(s.gen().unwrap(),1);assert_eq!(s.counts().unwrap(),(16,1,1));assert_eq!(read(&mut s,&cap,"book").as_str(),expected.repeat(1048576));
+   assert_eq!(one(&s.c,"PRAGMA integrity_check;").unwrap(),"ok");println!("PASS two competing processes: one complete publication, one conflict, one receipt");
+  }else{
+   let letter=if a[1]=="race-a"{"A"}else{"B"};let d=Document::new(&letter.repeat(1048576)).unwrap();let p=prep(&d,"book",None,0,&a[1]);
+   match s.commit(&cap,&p){O::Committed{generation:1,manifest_version:1}=>println!("COMMITTED"),O::Conflict=>println!("CONFLICT"),o=>panic!("unexpected {o:?}")}
+  }
+ },
  "fault-before"|"fault-after"|"fault-check-before"|"fault-check-after"=>{
   let mut key=String::new();std::io::stdin().read_line(&mut key).unwrap();let c=Cap(unhex(key.trim()).unwrap().try_into().unwrap());
   let mut s=Store::open(path,false).unwrap();
