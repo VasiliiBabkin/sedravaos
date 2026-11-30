@@ -96,6 +96,18 @@
     "path": "docs/STORAGE-RESEARCH.md"
   },
   {
+    "id": "sr005a",
+    "title": "SR-005A · Жизненный цикл квитанций",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/SR-005A.md"
+  },
+  {
+    "id": "ldoc001c",
+    "title": "LDOC-OS-001C · Миграция и аварии брокера",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/LDOC-OS-001C.md"
+  },
+  {
     "id": "sr004a",
     "title": "SR-004A · Компакция истории",
     "kind": "ОТЧЁТ",
