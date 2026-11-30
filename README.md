@@ -83,6 +83,9 @@ See [research specification](docs/R0.md) for hypotheses and gates. The first hos
 - [LDOC-OS-001B: native document broker v6 candidate](docs/experiments/LDOC-OS-001B.md), fresh schema only, no migration.
 - [SR-004A: retention and compaction](docs/experiments/SR-004A.md), isolated research.
 
+- [SR-005A: bounded receipt detail](docs/experiments/SR-005A.md), isolated research.
+- [LDOC-OS-001C: offline copy migration and real broker crash tests](docs/experiments/LDOC-OS-001C.md), no service cutover.
+
 ## Non-goals
 
 No claims of universal ransomware prevention, exactly-once arbitrary external effects, elimination of backups, or novelty solely from combining known concepts. No production deployment before independent review and empirical validation.
