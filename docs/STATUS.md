@@ -1,14 +1,14 @@
 # Development status and synchronization checklist
 
-2026-11-30 — R5-005 plus SR-003B and LDOC-OS-001A evidence snapshot. Constitution P01–P13 is unchanged.
+2026-11-30 — R5-005 plus SR-004A and LDOC-OS-001B evidence snapshot. Constitution P01–P13 is unchanged.
 
 | Track | State | Next |
 |---|---|---|
 | R0 research | Open; bounded models tested | independent review, deeper related work and baselines |
 | R1/R2/R3 prototype | Embedded SQLite and scoped authority; 231 cumulative completed groups/tests (including negative reproductions); 153 kernel groups and 7 stress phases last passed in R4-012 | branches, typed errors, migration review, resource budgets |
 | R4 runtime/effects | Local UID broker, fixed sandbox, durable receipts, SDR1, synthetic effect ledger and restricted monotone confidentiality and v5 compatibility gate and permanent mediated-copy provenance tested; general launcher and real effects pending | observer profile tested; earlier mediated-copy counterexample closed; ordinary metadata leakage and arbitrary derivation remain; paired broker optimization tested; R5-003 separated non-root HTTP frontend and real browser verified; secure durable-client lifecycle and effect reconciliation |
-| Sedrava | Native two-app GUI, two-field transfer and typed note; L-DOC native preview, v5 transport, independent real Rust DocumentStore 10 groups PASS | v5-derived document object/namespace/ABI candidate, security/migration; R5-006 graphical note and manager |
-| Storage Research | SR-001–003 39 initial trials; SR-003B 42 branch/linear trials, 331497 combined version/payload checks, no layout selected | deep forks/dynamic keys, comparable authority/receipts, retention, profiling and fault research |
+| Sedrava | Native two-app GUI, two-field transfer and typed note; L-DOC native preview, v5 transport, independent store and v6 document broker: 11 integration +6 unit groups PASS | migration design, allocator, durable journal, broker fault/stress, R5-006 graphical note and manager |
+| Storage Research | SR-001–003 39 initial trials; SR-003B 42 branch/linear trials, 331497 combined version/payload checks, no layout selected | SR-004A retention and rebase/flat comparison PASS; next incremental GC, reader/pin races, SR-005 receipts, profiling and fault research |
 | Hardware | x86-64 Linux host tested; bootable OS not implemented | QEMU/bare-metal experiments only after relevant gates |
 | Book | Draft chapters 1, 2, 3, 4, 5, 7, 8, 10; accessible narrative with deeper technical sections | maintain status and citations, expand chapters with evidence |
 | Public lab | Browser simulations and source snapshots | keep report and metrics synchronized; real engine lab only with separate isolation |
@@ -17,7 +17,7 @@
 
 Every major increment: (1) cite constitution and hypothesis; (2) preserve exact source/test results and failures, run regression and stress gate; (3) update README, relevant specification/status, book, and report; (4) rebuild library snapshots and lab metrics, validate source hashes and public HTTPS assets; (5) document actual scope, blockers and remaining gaps. Do not equate simulation with OS execution. Do not expose experimental CLI to the web. No unsafe production deployment or hidden telemetry.
 
-[Latest document report](experiments/LDOC-OS-001A.md) · [Storage report](experiments/SR-003B.md) · [Constitution](../CONSTITUTION.md) · [Laboratory](https://os.virtreal.ru/) · [Manuscript](../book/README.md)
+[Latest document report](experiments/LDOC-OS-001B.md) · [Storage report](experiments/SR-004A.md) · [Constitution](../CONSTITUTION.md) · [Laboratory](https://os.virtreal.ru/) · [Manuscript](../book/README.md)
 
 ## Координация экосистемы (решение владельца, 30.11.2026)
 
@@ -44,3 +44,7 @@ Every major increment: (1) cite constitution and hypothesis; (2) preserve exact 
 ### SR-003B / LDOC-OS-001A
 
 Новый [исследовательский отчёт о ветвлении](experiments/SR-003B.md): 42 прогона, дельты по предкам, checkpoint32, страничные деревья и реальный v5. Отдельный [Rust-кандидат](experiments/LDOC-OS-001A.md) реализует DocumentStore на реальном SQLite, 10/10 групп; v5 56/56 выбранных повторных проверок. В отдельной схеме отсутствуют общий объектный граф v5, его confidentiality/provenance, делегирование, guest ABI, миграция и защита от физического отката. Результаты не означают завершения интеграции с основным ядром. Следующий шаг — кандидат ядра, ограниченные документные полномочия и безопасный ABI; по SR — глубокое ветвление и жизненный цикл истории. Sedrava/SQL/архиватор/браузер сейчас не блокируют. Старый счётчик 231 сохраняется; исследования и новые группы учитываются отдельно.
+
+### SR-004A / LDOC-OS-001B
+
+Реальный native DocumentStore через SDR1 и v6-кандидат: 11/11 новых интеграционных групп, 6/6 unit, 81/81 выбранных регрессионных групп (включая адаптированный отказ миграции), двусторонний отказ реальных v5/v6 без изменения файлов. Изначальный тест hardening остановился на ожидаемой версии 5, исправлен только номер схемы; миграция не реализована. Основное ядро v5 не изменено. [Отчёт](experiments/LDOC-OS-001B.md). [SR-004A](experiments/SR-004A.md): отдельный опыт удаления 229 состояний, сохранение 12 и квитанций, компакция 440→244 КиБ, процессные аварии до/после COMMIT. Политика примерная, не принята по умолчанию, физическое удаление не доказано. Следующий приоритет: SR-005 компактный жизненный цикл квитанций, безопасный протокол миграции и генерация IDs, реальные аварии нового брокера. Sedrava, SedravaSQL, Sedravarch, Sedraweb пока не блокируют. Конституция неизменна. Старый счётчик 231 сохраняется; новые группы отдельно.
