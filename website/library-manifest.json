@@ -6,6 +6,12 @@
     "path": "book/manuscript/01-why.md"
   },
   {
+    "id": "book2",
+    "title": "Глава 2 · Чей это компьютер?",
+    "kind": "РУКОПИСЬ",
+    "path": "book/manuscript/02-constitution.md"
+  },
+  {
     "id": "book4",
     "title": "Глава 4 · Транзакции и восстановление",
     "kind": "РУКОПИСЬ",
@@ -70,6 +76,12 @@
     "title": "SDR1 · Интерфейс приложений",
     "kind": "СПЕЦИФИКАЦИЯ",
     "path": "docs/GUEST-ABI.md"
+  },
+  {
+    "id": "r5004",
+    "title": "R5-004 · Два объекта, одна транзакция",
+    "kind": "ОТЧЁТ",
+    "path": "docs/experiments/R5-004.md"
   },
   {
     "id": "r5003",
