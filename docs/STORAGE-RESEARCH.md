@@ -2,6 +2,10 @@
 
 30.11.2026. Approved direction, no selection of final storage engine/layout. Constitution P01–P09, P12–P13 governs. Existing schema v5 and SDR1 remain reference; no silent security relaxation or migration. Data identity, contents, current authority, audit, receipts and effect state have distinct lifecycles.
 
+## Current priority (01.12.2026)
+
+The historical program below is retained for evidence. [vNext stabilization](VNEXT-ROADMAP.md) governs new implementation order: explicit point dependencies, atomic reads, current authority and shared receipts before public ABI and further group-commit optimization. The guest-visible global generation is a reference implementation detail, not the new API. Incremental branch-capable storage must be compared under equivalent semantics. SR-008 remains mandatory on disposable virtual storage. No journal or backend selection.
+
 ## Requirements
 
 - Preserve atomic multi-object commits, typed identity, monotonic generation, currently valid rights and confidentiality, history/forks without resurrecting authority, receipts across checkout. Never use content hash as capability.

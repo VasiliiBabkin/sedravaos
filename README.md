@@ -8,6 +8,10 @@ Research project for a data-centric operating environment and, conditionally, a 
 
 [CONSTITUTION.md](CONSTITUTION.md) is the governing project document. Its principles P01–P13 apply to every design, implementation and release. See also [security architecture](docs/SECURITY-ARCHITECTURE.md).
 
+## Current development direction
+
+After independent architecture review, the project is stabilizing a single vNext research line. v5/main is the behavioral reference; v6 and storage experiments are starting evidence, not a released core. New public ABI and GUI expansion are paused until the contracts are validated. See [vNext roadmap and ADRs](docs/VNEXT-ROADMAP.md).
+
 ## Architecture declaration
 
 - Data first; programs second.
