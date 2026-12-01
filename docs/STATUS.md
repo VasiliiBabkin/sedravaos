@@ -1,6 +1,6 @@
 # Development status and synchronization checklist
 
-2026-11-30 — R5-005 plus SR-005A and LDOC-OS-001C evidence snapshot. Constitution P01–P13 is unchanged.
+2026-12-01 — R5-005 plus SR-006A/SR-007A and LDOC-OS-001C evidence snapshot. Constitution P01–P13 is unchanged.
 
 | Track | State | Next |
 |---|---|---|
@@ -8,7 +8,7 @@
 | R1/R2/R3 prototype | Embedded SQLite and scoped authority; 231 cumulative completed groups/tests (including negative reproductions); 153 kernel groups and 7 stress phases last passed in R4-012 | branches, typed errors, migration review, resource budgets |
 | R4 runtime/effects | Local UID broker, fixed sandbox, durable receipts, SDR1, synthetic effect ledger and restricted monotone confidentiality and v5 compatibility gate and permanent mediated-copy provenance tested; general launcher and real effects pending | observer profile tested; earlier mediated-copy counterexample closed; ordinary metadata leakage and arbitrary derivation remain; paired broker optimization tested; R5-003 separated non-root HTTP frontend and real browser verified; secure durable-client lifecycle and effect reconciliation |
 | Sedrava | Native two-app GUI, two-field transfer and typed note; L-DOC native preview, v5 transport, independent store and v6 document broker: 11 integration +6 unit groups PASS | migration design, allocator, durable journal, broker fault/stress, R5-006 graphical note and manager |
-| Storage Research | SR-001–003 39 initial trials; SR-003B 42 branch/linear trials, 331497 combined version/payload checks, no layout selected | SR-004A retention and rebase/flat comparison PASS; next incremental GC, reader/pin races, SR-005 receipts, profiling and fault research |
+| Storage Research | SR-001–003 39 initial trials; SR-003B 42 branch/linear trials, 331497 combined version/payload checks, no layout selected | SR-004A retention, SR-005A receipt lifecycle, SR-006A 1024 paired broker operations and SR-007A 16 group-commit trials / 2048 writes PASS; next SR-008 controlled storage faults, native grouping/batch reads and equivalent security |
 | Hardware | x86-64 Linux host tested; bootable OS not implemented | QEMU/bare-metal experiments only after relevant gates |
 | Book | Draft chapters 1, 2, 3, 4, 5, 7, 8, 10; accessible narrative with deeper technical sections | maintain status and citations, expand chapters with evidence |
 | Public lab | Browser simulations and source snapshots | keep report and metrics synchronized; real engine lab only with separate isolation |
@@ -17,7 +17,7 @@
 
 Every major increment: (1) cite constitution and hypothesis; (2) preserve exact source/test results and failures, run regression and stress gate; (3) update README, relevant specification/status, book, and report; (4) rebuild library snapshots and lab metrics, validate source hashes and public HTTPS assets; (5) document actual scope, blockers and remaining gaps. Do not equate simulation with OS execution. Do not expose experimental CLI to the web. No unsafe production deployment or hidden telemetry.
 
-[Latest document report](experiments/LDOC-OS-001C.md) · [Storage report](experiments/SR-005A.md) · [Constitution](../CONSTITUTION.md) · [Laboratory](https://os.virtreal.ru/) · [Manuscript](../book/README.md)
+[Latest document report](experiments/LDOC-OS-001C.md) · [Profiling](experiments/SR-006A.md) · [Grouping](experiments/SR-007A.md) · [Constitution](../CONSTITUTION.md) · [Laboratory](https://os.virtreal.ru/) · [Manuscript](../book/README.md)
 
 ## Координация экосистемы (решение владельца, 30.11.2026)
 
@@ -52,3 +52,7 @@ Every major increment: (1) cite constitution and hypothesis; (2) preserve exact 
 ### SR-005A / LDOC-OS-001C
 
 [SR-005A](experiments/SR-005A.md): отдельный SQLite-опыт 8192 новых подтверждённых операций, максимум 17 квитанций одновременно, 13 групп включая 4 SIGKILL. Подробности удаляются только после явного ACK, граница последовательности сохраняется; старые ID не исполняются. Не новая реализация WRITE_ONCE и не ограничение общего объёма истории. [LDOC-OS-001C](experiments/LDOC-OS-001C.md): копирующая офлайн-миграция 5/5, настоящий брокер v6 SIGKILL до/после COMMIT 2/2 и повтор 11/11. Основная ветка v5 неизменна, автоматическое переключение и обратная миграция не реализованы. Следующее: SR-006 профилирование; протокол последовательностей с текущими правами и устойчивым журналом клиента; crash/scale миграции, allocator. Смежные проекты пока не блокируют. Конституция сохранена. Старый счётчик 231 не изменён.
+
+### SR-006A / SR-007A
+
+Реальный v5-брокер: 1024 операции с инструментированной и обычной сборками; измерены фактические вызовы fsync/fdatasync. При 1024 объектах обычное чтение p50 1,9773 мс, запись 11,4117 мс; синхронизация — медиана 43,78% от инструментированного времени записи. Первичная гипотеза 80% не подтверждена. Изолированная группировка на схеме v5: 16 прогонов, 2048 записей, четыре SIGKILL до/после COMMIT в DELETE/EXTRA и WAL/FULL, индивидуальная авторизация и квитанции. Это не готовый API брокера, не выбор режима SQLite и не гарантия при потере питания. Следующий рубеж — SR-008. Отдельно требуется native scheduler с ограничениями времени ожидания, batch read, durable client journal, полноценная миграция и эквивалентное сравнение хранилищ. Sedrava, SedravaSQL, Sedravarch, Sedraweb пока не блокируют. Конституция и главное ядро неизменны; старый счётчик 231 сохраняется. [SR-006A](experiments/SR-006A.md) · [SR-007A](experiments/SR-007A.md).
