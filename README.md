@@ -86,6 +86,9 @@ See [research specification](docs/R0.md) for hypotheses and gates. The first hos
 - [SR-005A: bounded receipt detail](docs/experiments/SR-005A.md), isolated research.
 - [LDOC-OS-001C: offline copy migration and real broker crash tests](docs/experiments/LDOC-OS-001C.md), no service cutover.
 
+- [SR-006A: actual v5 broker profiling](docs/experiments/SR-006A.md).
+- [SR-007A: isolated group commit](docs/experiments/SR-007A.md), no production profile or API change.
+
 ## Non-goals
 
 No claims of universal ransomware prevention, exactly-once arbitrary external effects, elimination of backups, or novelty solely from combining known concepts. No production deployment before independent review and empirical validation.
