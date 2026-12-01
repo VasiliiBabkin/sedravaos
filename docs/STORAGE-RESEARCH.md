@@ -19,8 +19,8 @@
 | SR-003 | Compare indexed linear history, plain tree, hashed-node tree, strong branch-capable baseline | initial linear and branch trials PASS; deep fork/dynamic key/security equivalence, authenticated root open |
 | SR-004 | Retention, reachability, compaction, GC, privacy, quota recovery | isolated rebase/flat trial and process crash PASS; incremental GC, reader races, quota and erasure open |
 | SR-005 | Receipt lifecycle: sequence/epoch/floor, conflict fingerprint, explicit expired/unknown, separate proof retention | isolated ordered stream trial 8192 commits, 13 groups PASS; real ABI/client journal/legacy coexistence open |
-| SR-006 | Profile IPC, open/parse, auth, tree/SQL, sync, receipt response | planned |
-| SR-007 | Group commit, batch reads, concurrency and latency | planned |
+| SR-006 | Profile IPC, open/parse, auth, tree/SQL, sync, receipt response | real v5 broker, 1024 observations PASS; history/SQL and sync major costs; broader workloads open |
+| SR-007 | Group commit, batch reads, concurrency and latency | isolated 16 trials, 2048 writes and four process-crash scenarios PASS; native broker and batch read work open |
 | SR-008 | Explicit journal profiles, VM/block fault campaigns, reproducible recovery | planned |
 | SR-009 | Atomic outbox and effect link, durable claim, reconciliation, unknown outcomes | planned |
 | SR-010 | Semantically equivalent strong SQLite baseline; decision and migration gate; optional SedravaSQL experiment | planned |
@@ -47,3 +47,7 @@ No further change to language needed for this immediate integration; the next la
 [SR-005A](experiments/SR-005A.md): 8192 additional commits, peak 17 retained receipts, explicit acknowledgment and durable sequence floor, 13 groups including four process crash barriers. Receipt detail bounded, not history or total disk; separate ABI and client durability required. Existing random-ID receipts remain untouched.
 
 [LDOC-OS-001C](experiments/LDOC-OS-001C.md): offline copy-only v5→v6 migration fixture 5 groups, exact old source preserved; two real broker SIGKILL barriers before/after COMMIT and 11 repeated document groups PASS. No in-place upgrade or automatic service cutover. Next: SR-006 latency attribution and candidate comparison; sequence protocol integration, migration crash/scale and client durable journal gates. No additional cross-project dependency yet.
+
+## Update: SR-006A / SR-007A (01.12.2026)
+
+[SR-006A](experiments/SR-006A.md): 1024 paired real v5 broker operations; observed sync calls account for median 46.70% (128 objects) and 43.78% (1024) of instrumented write latency, not 80%. Connection setup ~0.06 ms, history/write SQL p50 1.4186→4.6601 ms. No claim exact causal attribution; instrumentation and shared host variation. [SR-007A](experiments/SR-007A.md): isolated real-schema SQLite group commit, 8 configurations ×2 rounds, 2048 writes, per-item live auth/CAS/receipt, no success before group COMMIT, 4 process crash groups PASS. DELETE/EXTRA and WAL/FULL tested; no production profile selected. Larger groups improve throughput but increase confirmation latency. No new kernel or ABI changes. Next SR-008 controlled virtual storage failures; only disposable storage, and no physical power-loss equivalence claim. Native scheduling, persistent connections, batch reads and client journals remain open. No additional cross-project dependency yet.
