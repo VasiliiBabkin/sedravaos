@@ -20,3 +20,7 @@
 6. R6 comparison with strong conventional Linux+SQLite+capability middleware solution, including complexity, safety, recovery and development ergonomics. Standalone kernel investigation conditional, not a commitment.
 
 Existing SR reports remain historical. The v5 isolated group-commit experiment SR-007A and v6 document broker SR-007–007C are distinct. Neither warrants promotion; do not extend global generation into SDK. Constitution retains priority over ADRs. Any failure of mandatory invariants blocks the affected gate.
+
+## Progress: VNEXT-002
+
+[Actual Rust broker point-set fixture](https://github.com/VasiliiBabkin/sedravaos/blob/42255e365ae4dc2faaa619a27593c6ac24416f9a/docs/experiments/VNEXT-002.md) passed 12 integration groups, including distinct guest process disjoint commits and six mixed read/write races; two real process-kill recovery groups; 9 Rust unit tests, 17 prior model tests, and 11 normal v6 native document integration groups. Fresh schema-7 fixture, private protocol, no migration or production ABI. Session bearer and UID are not independent per-app isolation; volatile bounded snapshots and full root copy remain. State recovery alone is not receipt recovery. Active implementation head advances to [research/vnext-002](https://github.com/VasiliiBabkin/sedravaos/tree/research/vnext-002), descending from VNEXT-001; prior branch retained as evidence. Next contract gate: common durable receipt identity/ACK and client journal, explicit action grants and trusted dependency derivation.
