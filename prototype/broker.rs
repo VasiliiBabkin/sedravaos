@@ -14,6 +14,9 @@ const TIME:Duration=Duration::from_secs(2);
 #[cfg(broker_writer_fixture)]
 static WRITER:std::sync::Mutex<()>=std::sync::Mutex::new(());
 fn dispatch(db:&str,body:&[u8],observe:bool)->(u8,Vec<u8>){
+    #[cfg(vnext_fixture)]
+    if !observe{return crate::vnext::dispatch(db,body)}
+
     #[cfg(broker_writer_fixture)]
     let _writer=if !observe && !(body.starts_with(b"SDR1") && matches!(body.get(4),Some(5|8))){
         match WRITER.lock(){Ok(g)=>Some(g),Err(_)=>return (3,vec![])}
@@ -70,6 +73,8 @@ fn one(s:&mut UnixStream,db:&str,guest:u32,observe:bool,accepted:Instant)->Res<(
     result
 }
 pub fn serve(db:&str,socket:&str,guest:u32,observe:bool)->Res<String>{
+    #[cfg(vnext_fixture)]
+    if observe{return Err("observer disabled in vNext fixture".into())}
     let owner=uid();
     if owner==0||guest==0||guest==owner{return Err("separate non-root identities required".into())}
     let dbpath=Path::new(db);let path=Path::new(socket);

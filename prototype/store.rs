@@ -15,6 +15,8 @@ mod effects;
 mod flow;
 #[cfg(target_os="linux")]
 mod documents;
+#[cfg(all(target_os="linux",vnext_fixture))]
+mod vnext;
 // R1 engineering spike: trusted CLI, not a capability boundary.
 use std::{collections::HashSet, env, io::{self, Read, Write}};
 type Res<T> = Result<T, String>;
@@ -49,8 +51,12 @@ INSERT OR IGNORE INTO state VALUES(1,0,1);
 PRAGMA application_id=1396986447;
 PRAGMA user_version=6;
 COMMIT;";
+#[cfg(any(not(vnext_fixture),document_recheck_fixture))]
 macro_rules! version_predicate { () => { "(SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=6 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps','receipts','confidential','provenance','doc_create','doc_segments','doc_parts','doc_receipts'))=15" }; }
+#[cfg(not(vnext_fixture))]
 const VERSION_GUARD: &str = concat!("CREATE TEMP TABLE schema_guard(ok INTEGER NOT NULL CHECK(ok=1)); INSERT INTO schema_guard VALUES(CASE WHEN ", version_predicate!(), " THEN 1 ELSE 0 END);\n");
+#[cfg(vnext_fixture)]
+const VERSION_GUARD: &str = "CREATE TEMP TABLE schema_guard(ok INTEGER NOT NULL CHECK(ok=1)); INSERT INTO schema_guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=7 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps','receipts','confidential','provenance','doc_create','doc_segments','doc_parts','doc_receipts','vn_meta','vn_raw','vn_sessions','vn_grants'))=19 THEN 1 ELSE 0 END);";
 #[cfg(document_recheck_fixture)]
 const VERSION_PREDICATE: &str = version_predicate!();
 const PREFIX: &str = "PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;\n";
@@ -281,6 +287,17 @@ fn run()->Res<String>{
       "cap-history" if p.len()==3=>cap_read(db,&p[0],num(&p[1])?,Some(num(&p[2])?)),
       "test-pause-put"=>put(db,p,true,false),
       "test-pause-after-commit"=>{put(db,p,false,false)?;println!("COMMITTED");io::stdout().flush().map_err(|e|e.to_string())?;let mut wait=String::new();let _=io::stdin().read_line(&mut wait);Ok(String::new())},
+      #[cfg(vnext_fixture)]
+      "vnext-init" if p.is_empty()=>vnext::init(db),
+      #[cfg(vnext_fixture)]
+      "vnext-admit" if p.len()==1=>vnext::admit(db,num(&p[0])?),
+      #[cfg(vnext_fixture)]
+      "vnext-session"=>vnext::session(db,p),
+      #[cfg(vnext_fixture)]
+      "vnext-revoke-session" if p.len()==1=>vnext::revoke_session(db,&p[0]),
+      #[cfg(vnext_fixture)]
+      "checkout" if p.len()==2=>vnext::checkout(db,num(&p[0])?,num(&p[1])?),
+      #[cfg(not(vnext_fixture))]
       "checkout" if p.len()==2=>{let gen=num(&p[0])?;let root=num(&p[1])?;execute(db,&format!("{}INSERT INTO guard VALUES((SELECT count(*) FROM roots WHERE id={root}));UPDATE state SET root={root},generation=generation+1;COMMIT;",begin(gen)),false)},
       "read" if p.len()==2=>{let root=num(&p[0])?;let id=num(&p[1])?;execute(db,&format!("{GUARD}INSERT INTO guard VALUES((SELECT count(*) FROM entries WHERE root={root} AND object_id={id}));SELECT o.kind,hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version JOIN objects o ON o.id=e.object_id WHERE e.root={root} AND e.object_id={id};"),false)},
       "integrity" if p.is_empty()=>{let result=execute(db,"PRAGMA integrity_check; PRAGMA foreign_key_check;",false)?;if result.trim()!="ok"{return Err(format!("integrity check failed: {result}"))}Ok(result)},
