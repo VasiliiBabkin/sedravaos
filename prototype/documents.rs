@@ -3,6 +3,8 @@
 //! No guest SQL, arbitrary filesystem paths, or implicit creation authority.
 use crate::{Res,sqlite,token,sha256,fresh,auth,GUARD,PREFIX,VERSION_GUARD,num};
 use std::collections::HashSet;
+#[cfg(all(document_recheck_fixture,not(document_snapshot_fixture)))]
+compile_error!("document_recheck_fixture requires document_snapshot_fixture");
 // Test-only build; normal binary has no pause or environment hook.
 #[cfg(document_fault_fixture)]
 fn fault_barrier(phase:&str){
@@ -51,8 +53,17 @@ fn one(c:&sqlite::Connection,sql:&str)->Res<String>{
 }
 fn integer(c:&sqlite::Connection,sql:&str)->Res<i64>{num(&one(c,sql)?)}
 fn guard(c:&sqlite::Connection,predicate:&str)->Res<()>{c.exec(&format!("INSERT INTO guard VALUES(CASE WHEN {predicate} THEN 1 ELSE 0 END);"))?;Ok(())}
-fn public(c:&sqlite::Connection,doc:i64)->Res<()>{
- guard(c,&format!("EXISTS(SELECT 1 FROM objects WHERE id={doc} AND kind='manifest') AND NOT EXISTS(SELECT 1 FROM confidential WHERE object_id={doc} OR object_id IN(SELECT segment FROM doc_segments WHERE doc={doc}))"))
+fn public_predicate(doc:i64)->String{
+ format!("EXISTS(SELECT 1 FROM objects WHERE id={doc} AND kind='manifest') AND NOT EXISTS(SELECT 1 FROM confidential WHERE object_id={doc} OR object_id IN(SELECT segment FROM doc_segments WHERE doc={doc}))")
+}
+fn public(c:&sqlite::Connection,doc:i64)->Res<()>{guard(c,&public_predicate(doc))}
+// One new main-database snapshot, no reopen or temp table construction.
+// Same predicates, exactly one live grant, common failure on any SQL error.
+#[cfg(document_recheck_fixture)]
+fn recheck(c:&sqlite::Connection,t:&str,doc:i64,rights:i64)->Res<()>{
+ let sql=format!("SELECT CASE WHEN ({}) AND ({})=1 AND ({}) THEN 1 ELSE 0 END;",crate::VERSION_PREDICATE,crate::auth_count(t,doc,rights),public_predicate(doc));
+ if one(c,&sql)?!="1"{return Err("unconfirmed".into())}
+ Ok(())
 }
 fn create_right(c:&sqlite::Connection,t:&str,doc:i64)->Res<()>{
  c.exec(&auth(t,doc,3))?;public(c,doc)?;
@@ -134,13 +145,15 @@ fn snapshot(db:&str,doc:i64,cap:&str,root:Option<i64>)->Res<Vec<u8>>{
  mark!("snapshot_verify_encode",stamp);c.exec("COMMIT;")?;mark!("snapshot_commit",stamp);
  // Fresh authority snapshot after the data snapshot is closed. Never serve a
  // buffered result if revocation/classification was already visible here.
- #[cfg(document_snapshot_fixture)]
+ #[cfg(all(document_snapshot_fixture,not(document_recheck_fixture)))]
  {
   drop(c);
   let current=snapshot_tx(db)?;
   current.exec(&auth(&t,doc,if historical{5}else{1}))?;public(&current,doc)?;
   current.exec("COMMIT;")?;mark!("snapshot_recheck",stamp);
  }
+ #[cfg(document_recheck_fixture)]
+ {recheck(&c,&t,doc,if historical{5}else{1})?;mark!("snapshot_recheck",stamp);}
  #[cfg(document_profile_fixture)] let _=stamp;Ok(out)
 }
 fn lookup(c:&sqlite::Connection,doc:i64,t:&str,req:&str)->Res<Option<(String,i64,i64)>>{

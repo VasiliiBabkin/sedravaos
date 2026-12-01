@@ -49,7 +49,10 @@ INSERT OR IGNORE INTO state VALUES(1,0,1);
 PRAGMA application_id=1396986447;
 PRAGMA user_version=6;
 COMMIT;";
-const VERSION_GUARD: &str = "CREATE TEMP TABLE schema_guard(ok INTEGER NOT NULL CHECK(ok=1)); INSERT INTO schema_guard VALUES(CASE WHEN (SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=6 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps','receipts','confidential','provenance','doc_create','doc_segments','doc_parts','doc_receipts'))=15 THEN 1 ELSE 0 END);\n";
+macro_rules! version_predicate { () => { "(SELECT application_id FROM pragma_application_id)=1396986447 AND (SELECT user_version FROM pragma_user_version)=6 AND (SELECT count(*) FROM sqlite_master WHERE name IN ('objects','versions','roots','entries','state','caps','authority_events','live_caps','receipts','confidential','provenance','doc_create','doc_segments','doc_parts','doc_receipts'))=15" }; }
+const VERSION_GUARD: &str = concat!("CREATE TEMP TABLE schema_guard(ok INTEGER NOT NULL CHECK(ok=1)); INSERT INTO schema_guard VALUES(CASE WHEN ", version_predicate!(), " THEN 1 ELSE 0 END);\n");
+#[cfg(document_recheck_fixture)]
+const VERSION_PREDICATE: &str = version_predicate!();
 const PREFIX: &str = "PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;\n";
 const GUARD: &str = "CREATE TEMP TABLE guard(ok INTEGER NOT NULL CHECK(ok=1));\n";
 fn num(s:&str)->Res<i64> { let n=s.parse::<i64>().map_err(|_|"invalid integer".to_string())?; if n<0 {return Err("negative integer".into())} Ok(n) }
@@ -165,8 +168,11 @@ fn fresh()->Res<String>{
     Ok(b.iter().map(|x|format!("{x:02x}")).collect())
 }
 fn mask(s:&str)->Res<i64>{let m=num(s)?;if !(1..=15).contains(&m){return Err("invalid rights mask".into())}Ok(m)}
+fn auth_count(t:&str,id:i64,m:i64)->String{
+    format!("(SELECT count(*) FROM live_caps WHERE token='{t}' AND object_id={id} AND (rights & {m})={m})")
+}
 fn auth(t:&str,id:i64,m:i64)->String{
-    format!("INSERT INTO guard VALUES((SELECT count(*) FROM live_caps WHERE token='{t}' AND object_id={id} AND (rights & {m})={m}));\n")
+    format!("INSERT INTO guard VALUES({});\n",auth_count(t,id,m))
 }
 fn issue(db:&str,id:i64,m:i64)->Res<String>{
     let raw=fresh()?; let t=token(&raw)?;
