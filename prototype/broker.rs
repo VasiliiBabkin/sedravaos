@@ -29,17 +29,23 @@ fn read_deadline(s:&mut UnixStream,mut buf:&mut[u8],deadline:Instant)->Res<()>{
     }Ok(())
 }
 fn one(s:&mut UnixStream,db:&str,guest:u32,observe:bool)->Res<()>{
+    #[cfg(document_profile_fixture)] let stamp=Instant::now();
     if peer(s)?!=guest{return Err("peer denied".into())}
     let deadline=Instant::now()+TIME;
     let mut header=[0u8;4];read_deadline(s,&mut header,deadline)?;
     let len=u32::from_be_bytes(header) as usize;
     if len==0||len>MAX{return Err("frame size denied".into())}
     let mut body=vec![0;len];read_deadline(s,&mut body,deadline)?;
+    #[cfg(document_profile_fixture)] let doc_profile=body.starts_with(b"SDR1") && matches!(body.get(4),Some(5..=8));
+    #[cfg(document_profile_fixture)] if doc_profile { eprintln!("SR006 ingress{} {}",body[4],stamp.elapsed().as_nanos()); }
     // One frame per connection; subsequent bytes are never dispatched.
     let (status,answer)=if observe{crate::abi::observe(db,&body)}else if body.starts_with(b"SDR"){crate::abi::dispatch(db,&body)}else{match guest_dispatch(db,&body){Ok(v)=>(0u8,v.into_bytes()),Err(_)=>(1,b"request denied".to_vec())}};
+    #[cfg(document_profile_fixture)] let stamp=Instant::now();
     let length=u32::try_from(answer.len()).map_err(|_|"response too large")?;
     s.set_write_timeout(Some(TIME)).map_err(|_|"write timeout setup")?;
-    s.write_all(&[status]).and_then(|_|s.write_all(&length.to_be_bytes())).and_then(|_|s.write_all(&answer)).map_err(|_|"response failed".into())
+    let result=s.write_all(&[status]).and_then(|_|s.write_all(&length.to_be_bytes())).and_then(|_|s.write_all(&answer)).map_err(|_|"response failed".into());
+    #[cfg(document_profile_fixture)] if doc_profile { eprintln!("SR006 egress {}",stamp.elapsed().as_nanos()); }
+    result
 }
 pub fn serve(db:&str,socket:&str,guest:u32,observe:bool)->Res<String>{
     let owner=uid();

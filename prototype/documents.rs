@@ -11,16 +11,26 @@ fn fault_barrier(phase:&str){
   println!("{phase}");std::io::stdout().flush().unwrap();let mut line=String::new();let _=std::io::stdin().read_line(&mut line);
  }
 }
+#[cfg(document_profile_fixture)]
+macro_rules! mark { ($name:literal,$start:ident) => { eprintln!("SR006 {} {}",$name,$start.elapsed().as_nanos()); $start=std::time::Instant::now(); }; }
+#[cfg(not(document_profile_fixture))]
+macro_rules! mark { ($name:literal,$start:ident) => {}; }
 const MAX_PARTS:usize=31;
 const MAX_VALUE:usize=65536;
 const MAX_FRAME:usize=4_300_000;
-fn hex(b:&[u8])->String{b.iter().map(|x|format!("{x:02x}")).collect()}
+fn hex(b:&[u8])->String{
+ const DIGITS:&[u8;16]=b"0123456789abcdef";
+ let mut out=String::with_capacity(b.len()*2);
+ for &x in b{out.push(DIGITS[(x>>4) as usize] as char);out.push(DIGITS[(x&15) as usize] as char);}
+ out
+}
 fn unhex(s:&str)->Res<Vec<u8>>{
  if s.len()%2!=0||!s.bytes().all(|b|b.is_ascii_hexdigit()){return Err("invalid value".into())}
  (0..s.len()).step_by(2).map(|i|u8::from_str_radix(&s[i..i+2],16).map_err(|_|"invalid value".into())).collect()
 }
 fn tx(db:&str)->Res<sqlite::Connection>{
- let c=sqlite::Connection::open(db,false)?;c.exec(PREFIX)?;c.exec("BEGIN IMMEDIATE;")?;c.exec(VERSION_GUARD)?;c.exec(GUARD)?;Ok(c)
+ #[cfg(document_profile_fixture)] let mut stamp=std::time::Instant::now();
+ let c=sqlite::Connection::open(db,false)?;c.exec(PREFIX)?;mark!("open",stamp);c.exec("BEGIN IMMEDIATE;")?;mark!("begin",stamp);c.exec(VERSION_GUARD)?;c.exec(GUARD)?;mark!("schema",stamp);#[cfg(document_profile_fixture)] let _=stamp;Ok(c)
 }
 fn one(c:&sqlite::Connection,sql:&str)->Res<String>{
  let s=c.exec(sql)?;let s=s.strip_suffix('\n').ok_or("missing row")?;if s.contains('\n'){return Err("multiple rows".into())}Ok(s.into())
@@ -90,7 +100,8 @@ fn version(c:&sqlite::Connection,doc:i64,root:i64)->Res<i64>{
 fn append_value(out:&mut Vec<u8>,v:&[u8])->Res<()>{if v.len()>MAX_VALUE{return Err("value limit".into())}out.extend_from_slice(&(v.len() as u32).to_be_bytes());out.extend_from_slice(v);Ok(())}
 fn committed(g:i64,v:i64)->Vec<u8>{let mut a=vec![5];a.extend_from_slice(&(g as u64).to_be_bytes());a.extend_from_slice(&(v as u64).to_be_bytes());a}
 fn snapshot(db:&str,doc:i64,cap:&str,root:Option<i64>)->Res<Vec<u8>>{
- let t=token(cap)?;let c=tx(db)?;c.exec(&auth(&t,doc,if root.is_some(){5}else{1}))?;public(&c,doc)?;
+ #[cfg(document_profile_fixture)] let mut stamp=std::time::Instant::now();
+ let t=token(cap)?;let c=tx(db)?;c.exec(&auth(&t,doc,if root.is_some(){5}else{1}))?;public(&c,doc)?;mark!("snapshot_setup_auth",stamp);
  let generation=integer(&c,"SELECT generation FROM state;")?;
  let root=match root{Some(r)=>r,None=>integer(&c,"SELECT root FROM state;")?};
  let v=version(&c,doc,root)?;if v==0{return Err("missing manifest".into())}
@@ -102,10 +113,10 @@ fn snapshot(db:&str,doc:i64,cap:&str,root:Option<i64>)->Res<Vec<u8>>{
   let bytes=unhex(&one(&c,&format!("SELECT hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version AND v.object_id=e.object_id JOIN doc_segments d ON d.segment=e.object_id JOIN objects o ON o.id=e.object_id WHERE e.root={root} AND e.object_id={id} AND d.doc={doc} AND o.kind='segment';"))?)?;
   parts.push(Part{id,bytes});
  }
- if canonical(doc,&parts)?!=manifest{return Err("integrity".into())}
+ mark!("snapshot_sql_decode",stamp);if canonical(doc,&parts)?!=manifest{return Err("integrity".into())}
  let mut out=vec![4];out.extend_from_slice(&(generation as u64).to_be_bytes());out.extend_from_slice(&(v as u64).to_be_bytes());append_value(&mut out,&manifest)?;out.push(parts.len() as u8);
  for p in parts{out.extend_from_slice(&(p.id as u64).to_be_bytes());append_value(&mut out,&p.bytes)?}
- c.exec("COMMIT;")?;Ok(out)
+ mark!("snapshot_verify_encode",stamp);c.exec("COMMIT;")?;mark!("snapshot_commit",stamp);#[cfg(document_profile_fixture)] let _=stamp;Ok(out)
 }
 fn lookup(c:&sqlite::Connection,doc:i64,t:&str,req:&str)->Res<Option<(String,i64,i64)>>{
  let row=c.exec(&format!("SELECT r.digest,r.generation,r.manifest_version FROM doc_receipts r JOIN caps c ON c.id=r.cap_id WHERE r.request_id='{req}' AND r.doc={doc} AND c.token='{t}';"))?;
@@ -113,21 +124,23 @@ fn lookup(c:&sqlite::Connection,doc:i64,t:&str,req:&str)->Res<Option<(String,i64
  let mut a=row.trim_end().split('|');let d=a.next().ok_or("receipt")?.to_owned();let g=num(a.next().ok_or("receipt")?)?;let v=num(a.next().ok_or("receipt")?)?;if a.next().is_some(){return Err("receipt".into())}Ok(Some((d,g,v)))
 }
 fn receipt(db:&str,doc:i64,cap:&str,req:&str)->Res<Vec<u8>>{
+ #[cfg(document_profile_fixture)] let mut stamp=std::time::Instant::now();
  let t=token(cap)?;let c=tx(db)?;create_right(&c,&t,doc)?;
- let (_,g,v)=lookup(&c,doc,&t,req)?.ok_or("unconfirmed")?;c.exec("COMMIT;")?;Ok(committed(g,v))
+ mark!("receipt_setup_auth",stamp);let (_,g,v)=lookup(&c,doc,&t,req)?.ok_or("unconfirmed")?;mark!("receipt_lookup",stamp);c.exec("COMMIT;")?;mark!("receipt_commit",stamp);#[cfg(document_profile_fixture)] let _=stamp;Ok(committed(g,v))
 }
 // Conflict is returned only after current authorization. Every other storage
 // failure, missing/foreign receipt, or denial is a common non-confirmation.
 fn publish(db:&str,p:Publish)->Res<Option<Vec<u8>>>{
- let t=token(&p.cap)?;let c=tx(db)?;create_right(&c,&t,p.doc)?;
+ #[cfg(document_profile_fixture)] let mut stamp=std::time::Instant::now();
+ let t=token(&p.cap)?;let c=tx(db)?;create_right(&c,&t,p.doc)?;mark!("publish_setup_auth",stamp);
  if let Some((d,g,v))=lookup(&c,p.doc,&t,&p.request)?{if d!=p.digest{return Err("unconfirmed".into())}c.exec("COMMIT;")?;return Ok(Some(committed(g,v)))}
  guard(&c,&format!("NOT EXISTS(SELECT 1 FROM doc_receipts WHERE request_id='{}')",p.request))?;
  let g=integer(&c,"SELECT generation FROM state;")?;let root=integer(&c,"SELECT root FROM state;")?;
  if g!=p.g||version(&c,p.doc,root)?!=p.v{return Ok(None)}
  guard(&c,&format!("(SELECT count(*) FROM doc_receipts)<4096 AND (SELECT count(*) FROM doc_segments)+{}<=8192",p.parts.len()))?;
  for part in &p.parts{guard(&c,&format!("NOT EXISTS(SELECT 1 FROM objects WHERE id={})",part.id))?;}
- c.exec("INSERT INTO roots(parent) SELECT root FROM state; CREATE TEMP TABLE target(root INTEGER); INSERT INTO target VALUES(last_insert_rowid()); INSERT INTO entries SELECT (SELECT root FROM target),object_id,version FROM entries WHERE root=(SELECT root FROM state);")?;
- for part in &p.parts{
+ mark!("publish_cas_limits",stamp);c.exec("INSERT INTO roots(parent) SELECT root FROM state; CREATE TEMP TABLE target(root INTEGER); INSERT INTO target VALUES(last_insert_rowid()); INSERT INTO entries SELECT (SELECT root FROM target),object_id,version FROM entries WHERE root=(SELECT root FROM state);")?;
+ mark!("publish_root_copy",stamp);for part in &p.parts{
   let id=part.id;let doc=p.doc;let b=hex(&part.bytes);
   c.exec(&format!("INSERT INTO objects VALUES({id},'segment'); INSERT INTO doc_segments VALUES({id},{doc}); INSERT INTO versions(object_id,payload) VALUES({id},X'{b}'); INSERT INTO entries VALUES((SELECT root FROM target),{id},last_insert_rowid());"))?;
  }
@@ -135,15 +148,18 @@ fn publish(db:&str,p:Publish)->Res<Option<Vec<u8>>>{
  let v=integer(&c,"SELECT v FROM mv;")?;
  for (i,part) in p.parts.iter().enumerate(){c.exec(&format!("INSERT INTO doc_parts VALUES({v},{i},{});",part.id))?;}
  c.exec(&format!("UPDATE state SET root=(SELECT root FROM target),generation=generation+1; INSERT INTO authority_events(action,cap_id) SELECT 'write',id FROM caps WHERE token='{t}'; INSERT INTO doc_receipts SELECT '{}','{}',id,{},generation,{v} FROM caps,state WHERE token='{t}';",p.request,p.digest,p.doc))?;
+ mark!("publish_insert",stamp);
  #[cfg(document_fault_fixture)]
  fault_barrier("BEFORE_COMMIT");
- c.exec("COMMIT;")?;
+ c.exec("COMMIT;")?;mark!("publish_commit",stamp);#[cfg(document_profile_fixture)] let _=stamp;
  #[cfg(document_fault_fixture)]
  fault_barrier("AFTER_COMMIT");
  Ok(Some(committed(g+1,v)))
 }
 pub fn dispatch(db:&str,body:&[u8])->(u8,Vec<u8>){
- match decode(body){
+ #[cfg(document_profile_fixture)] let mut stamp=std::time::Instant::now();
+ let decoded=decode(body);mark!("decode",stamp);#[cfg(document_profile_fixture)] let _=stamp;
+ match decoded{
   Err(_)=>(1,vec![]),
   Ok(r)=>{let x=match r{Req::Snapshot(d,c,r)=>snapshot(db,d,&c,r).map(Some),Req::Publish(p)=>publish(db,p),Req::Receipt(d,c,q)=>receipt(db,d,&c,&q).map(Some)};
    match x{Ok(Some(v))=>(0,v),Ok(None)=>(4,vec![]),Err(_)=>(3,vec![])}
@@ -153,6 +169,7 @@ pub fn dispatch(db:&str,body:&[u8])->(u8,Vec<u8>){
 #[cfg(test)]
 mod tests{
  use super::*;
+ #[test]fn hex_all_bytes(){let b:Vec<u8>=(0..=255).collect();let expected:String=b.iter().map(|x|format!("{x:02x}")).collect();assert_eq!(hex(&b),expected);assert_eq!(unhex(&hex(&b)).unwrap(),b);}
  #[test]fn bounded_decode(){
   let mut a=b"SDR1\x05".to_vec();a.extend(1u64.to_be_bytes());a.extend([0;32]);
   assert!(decode(&a).is_ok());for i in 0..a.len(){assert!(decode(&a[..i]).is_err());}a.push(0);assert!(decode(&a).is_err());
