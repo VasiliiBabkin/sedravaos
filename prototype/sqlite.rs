@@ -34,10 +34,17 @@ const MAX_OUTPUT:usize=2_000_000;
 pub struct Connection(NonNull<Sqlite>);
 impl Connection{
     pub fn open(path:&str,create:bool)->Result<Self,String>{
+        Self::open_flags(path,2 | if create{4}else{0})
+    }
+    #[cfg(document_snapshot_fixture)]
+    pub fn open_readonly(path:&str)->Result<Self,String>{
+        Self::open_flags(path,1)
+    }
+    fn open_flags(path:&str,mode:c_int)->Result<Self,String>{
         let name=CString::new(path).map_err(|_|"invalid DB path")?;
         let mut raw=ptr::null_mut();
-        // READWRITE | (CREATE when init) | NOFOLLOW; never SQLITE_OPEN_URI.
-        let flags=2 | if create{4}else{0} | 0x01000000;
+        // READONLY or READWRITE, optional CREATE, NOFOLLOW; never SQLITE_OPEN_URI.
+        let flags=mode | 0x01000000;
         // SAFETY: name is NUL-terminated; raw is a valid out pointer.
         let rc=unsafe{sqlite3_open_v2(name.as_ptr(),&mut raw,flags,ptr::null())};
         let db=NonNull::new(raw).map(Self).ok_or("SQLite open failed")?;

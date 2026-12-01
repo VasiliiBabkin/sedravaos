@@ -9,6 +9,17 @@ extern "C"{
 }
 const MAX:usize=4_300_000;
 const TIME:Duration=Duration::from_secs(2);
+// Research-only serialization of dispatch for operations other than document snapshots.
+// External trusted CLI remains coordinated by SQLite, not this process-local lock.
+#[cfg(broker_writer_fixture)]
+static WRITER:std::sync::Mutex<()>=std::sync::Mutex::new(());
+fn dispatch(db:&str,body:&[u8],observe:bool)->(u8,Vec<u8>){
+    #[cfg(broker_writer_fixture)]
+    let _writer=if !observe && !(body.starts_with(b"SDR1") && matches!(body.get(4),Some(5|8))){
+        match WRITER.lock(){Ok(g)=>Some(g),Err(_)=>return (3,vec![])}
+    }else{None};
+    if observe{crate::abi::observe(db,body)}else if body.starts_with(b"SDR"){crate::abi::dispatch(db,body)}else{match guest_dispatch(db,body){Ok(v)=>(0u8,v.into_bytes()),Err(_)=>(1,b"request denied".to_vec())}}
+}
 fn uid()->u32{unsafe{geteuid()}} // SAFETY: no pointer arguments.
 fn peer(s:&UnixStream)->Res<u32>{
     let mut cred=Ucred{pid:0,uid:0,gid:0};
@@ -50,7 +61,7 @@ fn one(s:&mut UnixStream,db:&str,guest:u32,observe:bool,accepted:Instant)->Res<(
     #[cfg(document_profile_fixture)] let doc_profile=body.starts_with(b"SDR1") && matches!(body.get(4),Some(5..=8));
     #[cfg(document_profile_fixture)] if doc_profile { eprintln!("SR006 ingress{} {}",body[4],stamp.elapsed().as_nanos()); }
     // One frame per connection; subsequent bytes are never dispatched.
-    let (status,answer)=if observe{crate::abi::observe(db,&body)}else if body.starts_with(b"SDR"){crate::abi::dispatch(db,&body)}else{match guest_dispatch(db,&body){Ok(v)=>(0u8,v.into_bytes()),Err(_)=>(1,b"request denied".to_vec())}};
+    let (status,answer)=dispatch(db,&body,observe);
     #[cfg(document_profile_fixture)] let stamp=Instant::now();
     let length=u32::try_from(answer.len()).map_err(|_|"response too large")?;
     let deadline=Instant::now()+TIME;

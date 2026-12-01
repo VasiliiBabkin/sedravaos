@@ -28,6 +28,24 @@ fn tx(db:&str)->Res<sqlite::Connection>{
  #[cfg(document_profile_fixture)] let mut stamp=std::time::Instant::now();
  let c=sqlite::Connection::open(db,false)?;c.exec(PREFIX)?;mark!("open",stamp);c.exec("BEGIN IMMEDIATE;")?;mark!("begin",stamp);c.exec(VERSION_GUARD)?;c.exec(GUARD)?;mark!("schema",stamp);#[cfg(document_profile_fixture)] let _=stamp;Ok(c)
 }
+// Research-only: main database opened read-only. TEMP guards remain writable.
+// The first main-database read fixes the SQLite snapshot, including authority.
+#[cfg(document_snapshot_fixture)]
+fn snapshot_tx(db:&str)->Res<sqlite::Connection>{
+ let c=sqlite::Connection::open_readonly(db)?;
+ c.exec("PRAGMA foreign_keys=ON; BEGIN;")?;
+ c.exec(VERSION_GUARD)?;c.exec(GUARD)?;Ok(c)
+}
+#[cfg(not(document_snapshot_fixture))]
+fn snapshot_tx(db:&str)->Res<sqlite::Connection>{tx(db)}
+#[cfg(document_snapshot_barrier_fixture)]
+fn snapshot_barrier(){
+ use std::io::Write;
+ if std::env::var("SEDRA_TEST_READ_PAUSE").ok().as_deref()==Some("authorized"){
+  println!("READ_AUTHORIZED");std::io::stdout().flush().unwrap();
+  let mut line=String::new();let _=std::io::stdin().read_line(&mut line);
+ }
+}
 fn one(c:&sqlite::Connection,sql:&str)->Res<String>{
  let s=c.exec(sql)?;let s=s.strip_suffix('\n').ok_or("missing row")?;if s.contains('\n'){return Err("multiple rows".into())}Ok(s.into())
 }
@@ -97,7 +115,8 @@ fn append_value(out:&mut Vec<u8>,v:&[u8])->Res<()>{if v.len()>MAX_VALUE{return E
 fn committed(g:i64,v:i64)->Vec<u8>{let mut a=vec![5];a.extend_from_slice(&(g as u64).to_be_bytes());a.extend_from_slice(&(v as u64).to_be_bytes());a}
 fn snapshot(db:&str,doc:i64,cap:&str,root:Option<i64>)->Res<Vec<u8>>{
  #[cfg(document_profile_fixture)] let mut stamp=std::time::Instant::now();
- let t=token(cap)?;let c=tx(db)?;c.exec(&auth(&t,doc,if root.is_some(){5}else{1}))?;public(&c,doc)?;mark!("snapshot_setup_auth",stamp);
+ let historical=root.is_some();let t=token(cap)?;let c=snapshot_tx(db)?;c.exec(&auth(&t,doc,if historical{5}else{1}))?;public(&c,doc)?;mark!("snapshot_setup_auth",stamp);
+ #[cfg(document_snapshot_barrier_fixture)] snapshot_barrier();
  let generation=integer(&c,"SELECT generation FROM state;")?;
  let root=match root{Some(r)=>r,None=>integer(&c,"SELECT root FROM state;")?};
  let v=version(&c,doc,root)?;if v==0{return Err("missing manifest".into())}
@@ -112,7 +131,17 @@ fn snapshot(db:&str,doc:i64,cap:&str,root:Option<i64>)->Res<Vec<u8>>{
  mark!("snapshot_sql_decode",stamp);if canonical(doc,&parts)?!=manifest{return Err("integrity".into())}
  let mut out=vec![4];out.extend_from_slice(&(generation as u64).to_be_bytes());out.extend_from_slice(&(v as u64).to_be_bytes());append_value(&mut out,&manifest)?;out.push(parts.len() as u8);
  for p in parts{out.extend_from_slice(&(p.id as u64).to_be_bytes());append_value(&mut out,&p.bytes)?}
- mark!("snapshot_verify_encode",stamp);c.exec("COMMIT;")?;mark!("snapshot_commit",stamp);#[cfg(document_profile_fixture)] let _=stamp;Ok(out)
+ mark!("snapshot_verify_encode",stamp);c.exec("COMMIT;")?;mark!("snapshot_commit",stamp);
+ // Fresh authority snapshot after the data snapshot is closed. Never serve a
+ // buffered result if revocation/classification was already visible here.
+ #[cfg(document_snapshot_fixture)]
+ {
+  drop(c);
+  let current=snapshot_tx(db)?;
+  current.exec(&auth(&t,doc,if historical{5}else{1}))?;public(&current,doc)?;
+  current.exec("COMMIT;")?;mark!("snapshot_recheck",stamp);
+ }
+ #[cfg(document_profile_fixture)] let _=stamp;Ok(out)
 }
 fn lookup(c:&sqlite::Connection,doc:i64,t:&str,req:&str)->Res<Option<(String,i64,i64)>>{
  let row=c.exec(&format!("SELECT r.digest,r.generation,r.manifest_version FROM doc_receipts r JOIN caps c ON c.id=r.cap_id WHERE r.request_id='{req}' AND r.doc={doc} AND c.token='{t}';"))?;
