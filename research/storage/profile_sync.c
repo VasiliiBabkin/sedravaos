@@ -12,7 +12,7 @@ static int measured(int fd,const char *sym){
  if(!fn){errno=ENOSYS;return -1;}
  int64_t t=ns();int r=fn(fd);int saved=errno;
  char b[96];int n=snprintf(b,sizeof b,"SR sync %lld\n",(long long)(ns()-t));
- if(n>0&&n<(int)sizeof b){(void)write(2,b,(size_t)n);}
+ if(n>0&&n<(int)sizeof b){ssize_t written=write(2,b,(size_t)n);(void)written;}
  errno=saved;return r;
 }
 int fsync(int fd){return measured(fd,"fsync");}
