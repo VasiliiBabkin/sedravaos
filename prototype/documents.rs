@@ -24,10 +24,6 @@ fn hex(b:&[u8])->String{
  for &x in b{out.push(DIGITS[(x>>4) as usize] as char);out.push(DIGITS[(x&15) as usize] as char);}
  out
 }
-fn unhex(s:&str)->Res<Vec<u8>>{
- if s.len()%2!=0||!s.bytes().all(|b|b.is_ascii_hexdigit()){return Err("invalid value".into())}
- (0..s.len()).step_by(2).map(|i|u8::from_str_radix(&s[i..i+2],16).map_err(|_|"invalid value".into())).collect()
-}
 fn tx(db:&str)->Res<sqlite::Connection>{
  #[cfg(document_profile_fixture)] let mut stamp=std::time::Instant::now();
  let c=sqlite::Connection::open(db,false)?;c.exec(PREFIX)?;mark!("open",stamp);c.exec("BEGIN IMMEDIATE;")?;mark!("begin",stamp);c.exec(VERSION_GUARD)?;c.exec(GUARD)?;mark!("schema",stamp);#[cfg(document_profile_fixture)] let _=stamp;Ok(c)
@@ -105,12 +101,12 @@ fn snapshot(db:&str,doc:i64,cap:&str,root:Option<i64>)->Res<Vec<u8>>{
  let generation=integer(&c,"SELECT generation FROM state;")?;
  let root=match root{Some(r)=>r,None=>integer(&c,"SELECT root FROM state;")?};
  let v=version(&c,doc,root)?;if v==0{return Err("missing manifest".into())}
- let manifest=unhex(&one(&c,&format!("SELECT hex(payload) FROM versions WHERE id={v} AND object_id={doc};"))?)?;
+ let manifest=c.read_blob("SELECT payload FROM versions WHERE id=?1 AND object_id=?2;",&[v,doc])?;
  let ids=c.exec(&format!("SELECT segment FROM doc_parts WHERE manifest_version={v} ORDER BY ordinal;"))?;
  let mut parts=Vec::new();
  for line in ids.lines(){
   let id=num(line)?;if parts.len()>=MAX_PARTS{return Err("part limit".into())}
-  let bytes=unhex(&one(&c,&format!("SELECT hex(v.payload) FROM entries e JOIN versions v ON v.id=e.version AND v.object_id=e.object_id JOIN doc_segments d ON d.segment=e.object_id JOIN objects o ON o.id=e.object_id WHERE e.root={root} AND e.object_id={id} AND d.doc={doc} AND o.kind='segment';"))?)?;
+  let bytes=c.read_blob("SELECT v.payload FROM entries e JOIN versions v ON v.id=e.version AND v.object_id=e.object_id JOIN doc_segments d ON d.segment=e.object_id JOIN objects o ON o.id=e.object_id WHERE e.root=?1 AND e.object_id=?2 AND d.doc=?3 AND o.kind='segment';",&[root,id,doc])?;
   parts.push(Part{id,bytes});
  }
  mark!("snapshot_sql_decode",stamp);if canonical(doc,&parts)?!=manifest{return Err("integrity".into())}
@@ -141,10 +137,13 @@ fn publish(db:&str,p:Publish)->Res<Option<Vec<u8>>>{
  for part in &p.parts{guard(&c,&format!("NOT EXISTS(SELECT 1 FROM objects WHERE id={})",part.id))?;}
  mark!("publish_cas_limits",stamp);c.exec("INSERT INTO roots(parent) SELECT root FROM state; CREATE TEMP TABLE target(root INTEGER); INSERT INTO target VALUES(last_insert_rowid()); INSERT INTO entries SELECT (SELECT root FROM target),object_id,version FROM entries WHERE root=(SELECT root FROM state);")?;
  mark!("publish_root_copy",stamp);for part in &p.parts{
-  let id=part.id;let doc=p.doc;let b=hex(&part.bytes);
-  c.exec(&format!("INSERT INTO objects VALUES({id},'segment'); INSERT INTO doc_segments VALUES({id},{doc}); INSERT INTO versions(object_id,payload) VALUES({id},X'{b}'); INSERT INTO entries VALUES((SELECT root FROM target),{id},last_insert_rowid());"))?;
+  let id=part.id;let doc=p.doc;
+  c.exec(&format!("INSERT INTO objects VALUES({id},'segment'); INSERT INTO doc_segments VALUES({id},{doc});"))?;
+  c.insert_version_blob(id,&part.bytes)?;
+  c.exec(&format!("INSERT INTO entries VALUES((SELECT root FROM target),{id},last_insert_rowid());"))?;
  }
- c.exec(&format!("INSERT INTO versions(object_id,payload) VALUES({},X'{}'); CREATE TEMP TABLE mv(v INTEGER); INSERT INTO mv VALUES(last_insert_rowid()); INSERT OR REPLACE INTO entries VALUES((SELECT root FROM target),{},(SELECT v FROM mv));",p.doc,hex(&p.manifest),p.doc))?;
+ c.insert_version_blob(p.doc,&p.manifest)?;
+ c.exec(&format!("CREATE TEMP TABLE mv(v INTEGER); INSERT INTO mv VALUES(last_insert_rowid()); INSERT OR REPLACE INTO entries VALUES((SELECT root FROM target),{},(SELECT v FROM mv));",p.doc))?;
  let v=integer(&c,"SELECT v FROM mv;")?;
  for (i,part) in p.parts.iter().enumerate(){c.exec(&format!("INSERT INTO doc_parts VALUES({v},{i},{});",part.id))?;}
  c.exec(&format!("UPDATE state SET root=(SELECT root FROM target),generation=generation+1; INSERT INTO authority_events(action,cap_id) SELECT 'write',id FROM caps WHERE token='{t}'; INSERT INTO doc_receipts SELECT '{}','{}',id,{},generation,{v} FROM caps,state WHERE token='{t}';",p.request,p.digest,p.doc))?;
@@ -169,7 +168,7 @@ pub fn dispatch(db:&str,body:&[u8])->(u8,Vec<u8>){
 #[cfg(test)]
 mod tests{
  use super::*;
- #[test]fn hex_all_bytes(){let b:Vec<u8>=(0..=255).collect();let expected:String=b.iter().map(|x|format!("{x:02x}")).collect();assert_eq!(hex(&b),expected);assert_eq!(unhex(&hex(&b)).unwrap(),b);}
+ #[test]fn hex_all_bytes(){let b:Vec<u8>=(0..=255).collect();let expected:String=b.iter().map(|x|format!("{x:02x}")).collect();assert_eq!(hex(&b),expected);}
  #[test]fn bounded_decode(){
   let mut a=b"SDR1\x05".to_vec();a.extend(1u64.to_be_bytes());a.extend([0;32]);
   assert!(decode(&a).is_ok());for i in 0..a.len(){assert!(decode(&a[..i]).is_err());}a.push(0);assert!(decode(&a).is_err());
