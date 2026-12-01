@@ -28,10 +28,21 @@ fn read_deadline(s:&mut UnixStream,mut buf:&mut[u8],deadline:Instant)->Res<()>{
         buf=&mut buf[n..];
     }Ok(())
 }
-fn one(s:&mut UnixStream,db:&str,guest:u32,observe:bool)->Res<()>{
+// A single absolute response budget, including partial socket writes.
+fn write_deadline(s:&mut UnixStream,mut buf:&[u8],deadline:Instant)->Res<()>{
+    while !buf.is_empty(){
+        let remaining=deadline.checked_duration_since(Instant::now()).ok_or("response deadline")?;
+        if remaining.is_zero(){return Err("response deadline".into())}
+        s.set_write_timeout(Some(remaining)).map_err(|_|"write timeout setup")?;
+        let n=s.write(buf).map_err(|_|"response failed")?;
+        if n==0{return Err("response closed".into())}
+        buf=&buf[n..];
+    }Ok(())
+}
+fn one(s:&mut UnixStream,db:&str,guest:u32,observe:bool,accepted:Instant)->Res<()>{
     #[cfg(document_profile_fixture)] let stamp=Instant::now();
     if peer(s)?!=guest{return Err("peer denied".into())}
-    let deadline=Instant::now()+TIME;
+    let deadline=accepted+TIME;
     let mut header=[0u8;4];read_deadline(s,&mut header,deadline)?;
     let len=u32::from_be_bytes(header) as usize;
     if len==0||len>MAX{return Err("frame size denied".into())}
@@ -42,8 +53,8 @@ fn one(s:&mut UnixStream,db:&str,guest:u32,observe:bool)->Res<()>{
     let (status,answer)=if observe{crate::abi::observe(db,&body)}else if body.starts_with(b"SDR"){crate::abi::dispatch(db,&body)}else{match guest_dispatch(db,&body){Ok(v)=>(0u8,v.into_bytes()),Err(_)=>(1,b"request denied".to_vec())}};
     #[cfg(document_profile_fixture)] let stamp=Instant::now();
     let length=u32::try_from(answer.len()).map_err(|_|"response too large")?;
-    s.set_write_timeout(Some(TIME)).map_err(|_|"write timeout setup")?;
-    let result=s.write_all(&[status]).and_then(|_|s.write_all(&length.to_be_bytes())).and_then(|_|s.write_all(&answer)).map_err(|_|"response failed".into());
+    let deadline=Instant::now()+TIME;
+    let result=(||{write_deadline(s,&[status],deadline)?;write_deadline(s,&length.to_be_bytes(),deadline)?;write_deadline(s,&answer,deadline)})();
     #[cfg(document_profile_fixture)] if doc_profile { eprintln!("SR006 egress {}",stamp.elapsed().as_nanos()); }
     result
 }
@@ -62,9 +73,45 @@ pub fn serve(db:&str,socket:&str,guest:u32,observe:bool)->Res<String>{
     fs::set_permissions(path,fs::Permissions::from_mode(0o666)).map_err(|_|"socket permissions failed")?;
     // Sequential bounded ingress; trusted operator cleans stale socket.
     println!("READY");std::io::stdout().flush().map_err(|_|"ready output failed")?;
+    #[cfg(broker_parallel_fixture)]
+    if !observe{return parallel(listener,db,guest)}
     for incoming in listener.incoming(){
         let mut stream=incoming.map_err(|_|"socket accept failed")?;
-        let _=one(&mut stream,db,guest,observe); // no guest payloads or secrets logged
+        let _=one(&mut stream,db,guest,observe,Instant::now()); // no guest payloads or secrets logged
     }
     Ok(String::new())
+}
+
+// Research-only parallel ingress, four workers and eight queued connections.
+// Each worker opens its own SQLite connection in the existing dispatch path.
+// SQLite BEGIN IMMEDIATE still serializes storage operations. No group commit.
+#[cfg(broker_parallel_fixture)]
+fn parallel(listener:UnixListener,db:&str,guest:u32)->Res<String>{
+    use std::sync::{Arc,Mutex,mpsc::{sync_channel,TrySendError}};
+    let (tx,rx)=sync_channel::<(UnixStream,Instant)>(8);
+    let rx=Arc::new(Mutex::new(rx));
+    std::thread::scope(|scope|{
+        for _ in 0..4{
+            let rx=Arc::clone(&rx);
+            scope.spawn(move||loop{
+                let next=match rx.lock(){Ok(r)=>r.recv(),Err(_)=>return};
+                let Ok((mut stream,accepted))=next else{return};
+                let _=one(&mut stream,db,guest,false,accepted);
+            });
+        }
+        let result=(||{
+            for incoming in listener.incoming(){
+                let stream=incoming.map_err(|_|"socket accept failed")?;
+                let accepted=Instant::now();
+                // Reject unauthorized peers before they consume a queue slot.
+                if peer(&stream).ok()!=Some(guest){continue}
+                match tx.try_send((stream,accepted)){
+                    Ok(())|Err(TrySendError::Full(_))=>{},
+                    Err(TrySendError::Disconnected(_))=>return Err("worker pool unavailable".into()),
+                }
+            }
+            Ok(String::new())
+        })();
+        drop(tx);result
+    })
 }
