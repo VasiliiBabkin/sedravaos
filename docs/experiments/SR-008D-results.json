@@ -1,0 +1,148 @@
+{
+  "completed_vm_trials": [
+    {
+      "profile": "WAL",
+      "phase": "SUBSET_1729_1",
+      "cut": {
+        "marker": "BLOCK_CUT SUBSET_1729_1",
+        "block_stats": {
+          "writes": 88,
+          "flushes": 58,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 2176,
+          "discarded_sectors": 56
+        },
+        "fault": {
+          "seed": 1729,
+          "flush_ordinal": 1,
+          "dirty_at_fault": 56,
+          "changed_sectors": 17,
+          "persisted_subset": 8,
+          "omitted_changed": 9,
+          "out_of_offset_order": true,
+          "order_sha256": "7a7100698b6bc255d9b92526f4a5d84f6f682f88e487e14bc0de33f0a1f76b46",
+          "failed_flushes": 1
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS WAL SUBSET_1729_1 {\"values\": {\"1\": 10, \"2\": 20}, \"receipt_status\": 3, \"counts_before_ack\": [0, 0, 0, 0]}",
+        "block_stats": {
+          "writes": 9,
+          "flushes": 4,
+          "fua": 0,
+          "reads": 173,
+          "persisted_sectors": 80,
+          "discarded_sectors": 64
+        },
+        "fault": null
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "JOURNAL_RESULTS",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY JOURNAL_RESULTS",
+        "block_stats": {
+          "writes": 114,
+          "flushes": 79,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3152,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE JOURNAL_RESULTS {\"values\": {\"1\": 11, \"2\": 20}, \"ack_floor\": 2, \"pending\": 3}",
+        "block_stats": {
+          "writes": 45,
+          "flushes": 30,
+          "fua": 0,
+          "reads": 195,
+          "persisted_sectors": 968,
+          "discarded_sectors": 0
+        }
+      },
+      "journal_recovery": {
+        "before": [
+          "pending",
+          "pending",
+          "pending"
+        ],
+        "queries": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            3
+          ]
+        ],
+        "remaining": 3,
+        "ack_floor": 2
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "JOURNAL_ACK",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY JOURNAL_ACK",
+        "block_stats": {
+          "writes": 139,
+          "flushes": 97,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3768,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE JOURNAL_ACK {\"values\": {\"1\": 11, \"2\": 20}, \"ack_floor\": 2, \"pending\": 3}",
+        "block_stats": {
+          "writes": 20,
+          "flushes": 12,
+          "fua": 0,
+          "reads": 217,
+          "persisted_sectors": 352,
+          "discarded_sectors": 0
+        }
+      },
+      "journal_recovery": {
+        "before": [
+          "committed",
+          "conflict",
+          "pending"
+        ],
+        "queries": [
+          [
+            3,
+            3
+          ]
+        ],
+        "remaining": 3,
+        "ack_floor": 2
+      }
+    }
+  ],
+  "inconclusive_attempts": [
+    {
+      "profile": "WAL",
+      "phase": "SUBSET_2718_2",
+      "classification": "INCONCLUSIVE_FIXTURE",
+      "reason": "insufficient distinguishable sectors at second nonempty FLUSH; no selected fault or recovery verified",
+      "guest_ext4_aborted_journal": true,
+      "image_sha256": "811a4e56d906ba5d64a967fa7b05fb58d0c76142e55d86a299bd96df2aee7ee1",
+      "seed_log_sha256": "69aa1a8cba4650361a10c34bb84fda8739ab455e1864ebcc24b20eac589d3549"
+    }
+  ],
+  "fixture_tests": {
+    "device": 10,
+    "journal": 5,
+    "passed": 15
+  }
+}

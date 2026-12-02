@@ -36,3 +36,7 @@ Existing SR reports remain historical. The v5 isolated group-commit experiment S
 ## Progress: SR-008C (02.12.2026)
 
 [SR-008C](experiments/SR-008C.md): five in-flight VM fault scenarios PASS, nine device controls PASS. Nonempty cache discarded in both profiles; live FLUSH EIO causes ext4 read-only remount and non-confirmation, no false success; one verified mixed old/new sector in DELETE/EXTRA. No core modification. Local implementation commit 8df04aa855a582762f3047a16cd6ecd53b4a654b. Conditional GO for tested fault points only; next seeded reorder/subset persistence and client journal VM loss, then resume unknown resolution and domain action work. Full source publication remains incomplete.
+
+## Progress: SR-008D (02.12.2026)
+
+[SR-008D](experiments/SR-008D.md): one seeded reordered-subset WAL/EXTRA VM trial and two actual client-journal DELETE/EXTRA VM trials PASS; 15 unit controls PASS. Later FLUSH attempt inconclusive due to insufficient distinguishable sectors, evidence retained. Local commit 4992f5367c627c445a1dd9a4ece6b6ddefa681e9. Conditional GO for completed scenarios only. Resume safe Unknown resolution and stream retirement, then trusted domain actions. Keep broader block/randomized/migration fault qualification open. Full experimental source publication remains incomplete.

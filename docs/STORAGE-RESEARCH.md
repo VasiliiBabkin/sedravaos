@@ -67,3 +67,7 @@ No further change to language needed for this immediate integration; the next la
 ## Update: SR-008C (02.12.2026)
 
 [In-flight faults](experiments/SR-008C.md): five real VM seed/recovery pairs PASS (nonempty-cache cut and live FLUSH EIO for WAL/EXTRA and DELETE/EXTRA, one torn-sector DELETE/EXTRA), nine device controls PASS. Dirty entries discarded 112,72,216,160,176 sectors respectively; 256 bytes of one sector deliberately persisted in torn case. All original values and coherent Unknown recovered; no success reported during live EIO. Deterministic first nonempty FLUSH after pre-COMMIT handshake only; no arbitrary reordered writes, randomized campaign or physical qualification.
+
+## Update: SR-008D (02.12.2026)
+
+[Subset persistence and client journal](experiments/SR-008D.md): 3 VM trials PASS, 1 inconclusive fixture attempt, 15 unit controls PASS. WAL/EXTRA selected 8 of 17 distinguishably changed sectors, persisted out of offset order, then lost remaining volatile data; old state and Unknown recovered. DELETE/EXTRA actual client journal recovered after losing responses and after server ACK before local confirmation. Journal cuts had zero dirty sectors. No randomized wall-clock cut, full reorder campaign or independent client disk fault qualification. Retain all evidence; no profile selection.
