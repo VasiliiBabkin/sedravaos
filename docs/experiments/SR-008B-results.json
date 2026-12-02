@@ -1,0 +1,98 @@
+{
+  "vm_trials": [
+    {
+      "profile": "WAL",
+      "phase": "AFTER_REPLY",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY AFTER_REPLY",
+        "block_stats": {
+          "writes": 96,
+          "flushes": 64,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 2480,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS WAL AFTER_REPLY {\"values\": {\"1\": 11, \"2\": 19}, \"receipt_status\": 0, \"counts_before_ack\": [0, 1, 1, 2]}",
+        "block_stats": {
+          "writes": 21,
+          "flushes": 11,
+          "fua": 0,
+          "reads": 191,
+          "persisted_sectors": 376,
+          "discarded_sectors": 0
+        }
+      }
+    },
+    {
+      "profile": "WAL",
+      "phase": "BEFORE_COMMIT",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY BEFORE_COMMIT",
+        "block_stats": {
+          "writes": 86,
+          "flushes": 58,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 2176,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS WAL BEFORE_COMMIT {\"values\": {\"1\": 10, \"2\": 20}, \"receipt_status\": 3, \"counts_before_ack\": [0, 0, 0, 0]}",
+        "block_stats": {
+          "writes": 8,
+          "flushes": 4,
+          "fua": 0,
+          "reads": 208,
+          "persisted_sectors": 80,
+          "discarded_sectors": 0
+        }
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "AFTER_REPLY",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY AFTER_REPLY",
+        "block_stats": {
+          "writes": 92,
+          "flushes": 60,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 2416,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE AFTER_REPLY {\"values\": {\"1\": 11, \"2\": 19}, \"receipt_status\": 0, \"counts_before_ack\": [0, 1, 1, 2]}",
+        "block_stats": {
+          "writes": 18,
+          "flushes": 10,
+          "fua": 0,
+          "reads": 196,
+          "persisted_sectors": 328,
+          "discarded_sectors": 0
+        }
+      }
+    }
+  ],
+  "fixture_tests": {
+    "passed": 6,
+    "wire_cut": {
+      "writes": 3,
+      "flushes": 1,
+      "persisted_sectors": 1,
+      "discarded_sectors": 2
+    },
+    "valid_flush_error": {
+      "writes": 1,
+      "flushes": 0,
+      "persisted_sectors": 0,
+      "discarded_sectors": 1,
+      "error": "EIO"
+    }
+  }
+}

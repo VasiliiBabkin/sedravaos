@@ -59,3 +59,7 @@ No further change to language needed for this immediate integration; the next la
 ## Update: SR-008A (02.12.2026)
 
 [Actual isolated VM power-cut emulation](experiments/SR-008A.md): initial DELETE/FULL lost both completed changes and receipt after COMMIT before response; integrity preserved but durability failed. Corrected VNX2 uses DELETE/EXTRA with runtime verification. Five independent disposable ext4 VM scenarios pass (before/after COMMIT, after delivered success, before/after ACK), plus 23 host checks. No live server shutdown, no physical power cut, WAL/block-fault/randomized campaigns remain open. No production profile or migration approval. Preserve negative evidence; previous process-crash-only results do not imply power-loss durability.
+
+## Update: SR-008B (02.12.2026)
+
+[Volatile NBD block-cache fixture](experiments/SR-008B.md): six controls PASS, WAL/EXTRA (two VM trials) and DELETE/EXTRA (one VM trial) PASS. Positive controls actually discard unflushed sectors; all three real broker cut points had zero dirty sectors. Valid FLUSH EIO tested at device interface, not yet in broker COMMIT. No physical qualification, no performance conclusion, no production storage selection. Next in-operation errors, nonempty-cache cuts and randomized/torn/reordered writes.
