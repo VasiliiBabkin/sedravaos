@@ -40,3 +40,7 @@ Existing SR reports remain historical. The v5 isolated group-commit experiment S
 ## Progress: SR-008D (02.12.2026)
 
 [SR-008D](experiments/SR-008D.md): one seeded reordered-subset WAL/EXTRA VM trial and two actual client-journal DELETE/EXTRA VM trials PASS; 15 unit controls PASS. Later FLUSH attempt inconclusive due to insufficient distinguishable sectors, evidence retained. Local commit 4992f5367c627c445a1dd9a4ece6b6ddefa681e9. Conditional GO for completed scenarios only. Resume safe Unknown resolution and stream retirement, then trusted domain actions. Keep broader block/randomized/migration fault qualification open. Full experimental source publication remains incomplete.
+
+## Progress: VNEXT-004 (02.12.2026)
+
+[VNEXT-004](experiments/VNEXT-004.md) adds explicit durable cancellation, exact request fencing, acknowledged stream retirement, explicit admin abandonment after revocation and separate VNX3 client journal. 38 tests/groups PASS, including six final commit/cancel races, four broker SIGKILL groups and actual client recovery. Local commit de5fb95cabec60d022da63c837c06badc4d663c5. Conditional GO for research only; new schema 9 not migrated or VM-qualified. Lost retirement response remains Unknown; admin retention/audit and backup rollback fencing open. Next domain actions and trusted dependency derivation, common document receipts. Full experimental source publication remains incomplete.
