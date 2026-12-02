@@ -1,0 +1,33 @@
+{
+  "profile": "DELETE/FULL",
+  "phase": "AFTER_COMMIT",
+  "after_sqlite_commit": true,
+  "client_success_delivered": false,
+  "expected": {
+    "values": {
+      "1": 11,
+      "2": 19
+    },
+    "floor": 0,
+    "last": 1,
+    "receipts": 1,
+    "deps": 2
+  },
+  "observed": {
+    "values": {
+      "1": 10,
+      "2": 20
+    },
+    "floor": 0,
+    "last": 0,
+    "receipts": 0,
+    "deps": 0
+  },
+  "integrity_check": "ok",
+  "foreign_key_check": [],
+  "result": "FAIL",
+  "seed_vm_seconds": 56.25,
+  "seed_log_sha256": "98718df1091005b0e96d00b0597fd16f1a206cf4b3333808831e5ba54a344798",
+  "recover_log_sha256": "828ec681e97d8e57312f488bac0d27aff0f9a95417e3f65d4a642539756cc5fe",
+  "recovered_image_sha256": "7fad2d7a92223986d128e46cd5243eeb43be8e2f518616b8e40b54164905bcad"
+}

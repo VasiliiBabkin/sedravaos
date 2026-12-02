@@ -1,0 +1,32 @@
+[
+  {
+    "profile": "DELETE",
+    "phase": "AFTER_COMMIT",
+    "cut": "POWERLAB_CUT_READY AFTER_COMMIT",
+    "recovery": "POWERLAB_PASS DELETE AFTER_COMMIT {\"values\": {\"1\": 11, \"2\": 19}, \"receipt_status\": 0, \"counts_before_ack\": [0, 1, 1, 2]}"
+  },
+  {
+    "profile": "DELETE",
+    "phase": "BEFORE_COMMIT",
+    "cut": "POWERLAB_CUT_READY BEFORE_COMMIT",
+    "recovery": "POWERLAB_PASS DELETE BEFORE_COMMIT {\"values\": {\"1\": 10, \"2\": 20}, \"receipt_status\": 3, \"counts_before_ack\": [0, 0, 0, 0]}"
+  },
+  {
+    "profile": "DELETE",
+    "phase": "AFTER_ACK",
+    "cut": "POWERLAB_CUT_READY AFTER_ACK",
+    "recovery": "POWERLAB_PASS DELETE AFTER_ACK {\"values\": {\"1\": 11, \"2\": 19}, \"receipt_status\": 5, \"counts_before_ack\": [1, 1, 0, 0]}"
+  },
+  {
+    "profile": "DELETE",
+    "phase": "AFTER_REPLY",
+    "cut": "POWERLAB_CUT_READY AFTER_REPLY",
+    "recovery": "POWERLAB_PASS DELETE AFTER_REPLY {\"values\": {\"1\": 11, \"2\": 19}, \"receipt_status\": 0, \"counts_before_ack\": [0, 1, 1, 2]}"
+  },
+  {
+    "profile": "DELETE",
+    "phase": "BEFORE_ACK",
+    "cut": "POWERLAB_CUT_READY BEFORE_ACK",
+    "recovery": "POWERLAB_PASS DELETE BEFORE_ACK {\"values\": {\"1\": 11, \"2\": 19}, \"receipt_status\": 0, \"counts_before_ack\": [0, 1, 1, 2]}"
+  }
+]
