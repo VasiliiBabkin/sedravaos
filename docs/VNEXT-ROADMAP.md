@@ -32,3 +32,7 @@ Existing SR reports remain historical. The v5 isolated group-commit experiment S
 ## Progress: SR-008B (02.12.2026)
 
 [SR-008B](experiments/SR-008B.md) adds a bounded NBD volatile-sector cache. Six fixture tests and three real VM cut scenarios pass (WAL/EXTRA before COMMIT and after reply, DELETE/EXTRA after reply). Wire controls discard actual unsynchronized sectors and return EIO for valid failed FLUSH; no dirty sectors remained at the broker cut points. No real guest COMMIT device-error test yet. Candidate source local commit 477efac85106f7a4361083708dcda145786616e6. Next qualify in-operation errors, nonempty-cache cuts, torn/reordered writes and client-journal VM loss; no production profile promotion.
+
+## Progress: SR-008C (02.12.2026)
+
+[SR-008C](experiments/SR-008C.md): five in-flight VM fault scenarios PASS, nine device controls PASS. Nonempty cache discarded in both profiles; live FLUSH EIO causes ext4 read-only remount and non-confirmation, no false success; one verified mixed old/new sector in DELETE/EXTRA. No core modification. Local implementation commit 8df04aa855a582762f3047a16cd6ecd53b4a654b. Conditional GO for tested fault points only; next seeded reorder/subset persistence and client journal VM loss, then resume unknown resolution and domain action work. Full source publication remains incomplete.

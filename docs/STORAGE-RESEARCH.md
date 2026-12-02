@@ -63,3 +63,7 @@ No further change to language needed for this immediate integration; the next la
 ## Update: SR-008B (02.12.2026)
 
 [Volatile NBD block-cache fixture](experiments/SR-008B.md): six controls PASS, WAL/EXTRA (two VM trials) and DELETE/EXTRA (one VM trial) PASS. Positive controls actually discard unflushed sectors; all three real broker cut points had zero dirty sectors. Valid FLUSH EIO tested at device interface, not yet in broker COMMIT. No physical qualification, no performance conclusion, no production storage selection. Next in-operation errors, nonempty-cache cuts and randomized/torn/reordered writes.
+
+## Update: SR-008C (02.12.2026)
+
+[In-flight faults](experiments/SR-008C.md): five real VM seed/recovery pairs PASS (nonempty-cache cut and live FLUSH EIO for WAL/EXTRA and DELETE/EXTRA, one torn-sector DELETE/EXTRA), nine device controls PASS. Dirty entries discarded 112,72,216,160,176 sectors respectively; 256 bytes of one sector deliberately persisted in torn case. All original values and coherent Unknown recovered; no success reported during live EIO. Deterministic first nonempty FLUSH after pre-COMMIT handshake only; no arbitrary reordered writes, randomized campaign or physical qualification.

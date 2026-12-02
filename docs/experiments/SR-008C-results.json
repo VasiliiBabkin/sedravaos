@@ -1,0 +1,180 @@
+{
+  "vm_trials": [
+    {
+      "profile": "WAL",
+      "phase": "DIRTY_CUT",
+      "cut": {
+        "marker": "BLOCK_CUT DIRTY_CUT",
+        "block_stats": {
+          "writes": 89,
+          "flushes": 58,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 2120,
+          "discarded_sectors": 112
+        },
+        "fault": {
+          "dirty_at_fault": 112,
+          "writes_at_fault": 89,
+          "flushes_before_fault": 58,
+          "failed_flushes": 1,
+          "partial_bytes": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS WAL DIRTY_CUT {\"values\": {\"1\": 10, \"2\": 20}, \"receipt_status\": 3, \"counts_before_ack\": [0, 0, 0, 0]}",
+        "block_stats": {
+          "writes": 9,
+          "flushes": 4,
+          "fua": 0,
+          "reads": 186,
+          "persisted_sectors": 80,
+          "discarded_sectors": 64
+        },
+        "fault": null
+      }
+    },
+    {
+      "profile": "WAL",
+      "phase": "FLUSH_EIO",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY FLUSH_EIO",
+        "block_stats": {
+          "writes": 90,
+          "flushes": 58,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 2176,
+          "discarded_sectors": 72
+        },
+        "fault": {
+          "dirty_at_fault": 56,
+          "writes_at_fault": 88,
+          "flushes_before_fault": 58,
+          "failed_flushes": 3,
+          "partial_bytes": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS WAL FLUSH_EIO {\"values\": {\"1\": 10, \"2\": 20}, \"receipt_status\": 3, \"counts_before_ack\": [0, 0, 0, 0]}",
+        "block_stats": {
+          "writes": 8,
+          "flushes": 4,
+          "fua": 0,
+          "reads": 191,
+          "persisted_sectors": 80,
+          "discarded_sectors": 0
+        },
+        "fault": null
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "TORN_CUT",
+      "cut": {
+        "marker": "BLOCK_CUT TORN_CUT",
+        "block_stats": {
+          "writes": 83,
+          "flushes": 54,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 2016,
+          "discarded_sectors": 216
+        },
+        "fault": {
+          "dirty_at_fault": 216,
+          "writes_at_fault": 83,
+          "flushes_before_fault": 54,
+          "failed_flushes": 1,
+          "partial_bytes": 256,
+          "mixed_sector_verified": true
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE TORN_CUT {\"values\": {\"1\": 10, \"2\": 20}, \"receipt_status\": 3, \"counts_before_ack\": [0, 0, 0, 0]}",
+        "block_stats": {
+          "writes": 8,
+          "flushes": 4,
+          "fua": 0,
+          "reads": 114,
+          "persisted_sectors": 80,
+          "discarded_sectors": 0
+        },
+        "fault": null
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "DIRTY_CUT",
+      "cut": {
+        "marker": "BLOCK_CUT DIRTY_CUT",
+        "block_stats": {
+          "writes": 83,
+          "flushes": 54,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 2072,
+          "discarded_sectors": 160
+        },
+        "fault": {
+          "dirty_at_fault": 160,
+          "writes_at_fault": 83,
+          "flushes_before_fault": 54,
+          "failed_flushes": 1,
+          "partial_bytes": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE DIRTY_CUT {\"values\": {\"1\": 10, \"2\": 20}, \"receipt_status\": 3, \"counts_before_ack\": [0, 0, 0, 0]}",
+        "block_stats": {
+          "writes": 8,
+          "flushes": 4,
+          "fua": 0,
+          "reads": 96,
+          "persisted_sectors": 80,
+          "discarded_sectors": 0
+        },
+        "fault": null
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "FLUSH_EIO",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY FLUSH_EIO",
+        "block_stats": {
+          "writes": 85,
+          "flushes": 54,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 2072,
+          "discarded_sectors": 176
+        },
+        "fault": {
+          "dirty_at_fault": 160,
+          "writes_at_fault": 83,
+          "flushes_before_fault": 54,
+          "failed_flushes": 3,
+          "partial_bytes": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE FLUSH_EIO {\"values\": {\"1\": 10, \"2\": 20}, \"receipt_status\": 3, \"counts_before_ack\": [0, 0, 0, 0]}",
+        "block_stats": {
+          "writes": 8,
+          "flushes": 4,
+          "fua": 0,
+          "reads": 140,
+          "persisted_sectors": 80,
+          "discarded_sectors": 0
+        },
+        "fault": null
+      }
+    }
+  ],
+  "fixture_tests": {
+    "previous": 6,
+    "new": 3,
+    "passed": 9
+  }
+}
