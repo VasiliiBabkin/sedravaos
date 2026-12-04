@@ -1,0 +1,112 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "trace_controls": [
+    {
+      "mode": "FULL",
+      "sqlite": "3.45.1",
+      "sync_calls": [
+        "fdatasync(4<<LAB>/FULL/store-journal>) = 0",
+        "fdatasync(5<<LAB>/FULL>) = 0",
+        "fdatasync(4<<LAB>/FULL/store-journal>) = 0",
+        "fdatasync(3<<LAB>/FULL/store>) = 0"
+      ],
+      "journal_unlink": "unlink(\"<LAB>/FULL/store-journal\") = 0",
+      "post_unlink_dir_sync": 0,
+      "integrity": "ok"
+    },
+    {
+      "mode": "EXTRA",
+      "sqlite": "3.45.1",
+      "sync_calls": [
+        "fdatasync(4<<LAB>/EXTRA/store-journal>) = 0",
+        "fdatasync(5<<LAB>/EXTRA>) = 0",
+        "fdatasync(4<<LAB>/EXTRA/store-journal>) = 0",
+        "fdatasync(3<<LAB>/EXTRA/store>) = 0",
+        "fdatasync(4<<LAB>/EXTRA>) = 0"
+      ],
+      "journal_unlink": "unlink(\"<LAB>/EXTRA/store-journal\") = 0",
+      "post_unlink_dir_sync": 1,
+      "integrity": "ok"
+    }
+  ],
+  "vm_trials": [
+    {
+      "profile": "DELETE",
+      "phase": "RAW",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY RAW",
+        "block_stats": {
+          "writes": 144,
+          "flushes": 96,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3656,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE RAW {\"values\": {\"1\": 10, \"2\": 20, \"3\": 99}, \"receipt\": 0, \"events\": 0, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 18,
+          "flushes": 10,
+          "fua": 0,
+          "reads": 205,
+          "persisted_sectors": 328,
+          "discarded_sectors": 0
+        }
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "ACTION",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY ACTION",
+        "block_stats": {
+          "writes": 144,
+          "flushes": 96,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3704,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE ACTION {\"values\": {\"1\": 7, \"2\": 23, \"3\": 100}, \"receipt\": 0, \"events\": 1, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 19,
+          "flushes": 10,
+          "fua": 0,
+          "reads": 263,
+          "persisted_sectors": 360,
+          "discarded_sectors": 0
+        }
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "DOC",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY DOC",
+        "block_stats": {
+          "writes": 148,
+          "flushes": 97,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 4160,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE DOC {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"receipt\": 0, \"events\": 0, \"segments\": 2, \"ack\": 1}",
+        "block_stats": {
+          "writes": 19,
+          "flushes": 10,
+          "fua": 0,
+          "reads": 240,
+          "persisted_sectors": 328,
+          "discarded_sectors": 0
+        }
+      }
+    }
+  ]
+}

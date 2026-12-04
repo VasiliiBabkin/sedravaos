@@ -62,3 +62,7 @@ Owner approved **SedravaOS Server first**, with Desktop remaining a planned prof
 ## Review-driven qualification gates (04.12.2026)
 
 [ADR-0006](adr/0006-qualification-gates.md) splits VNEXT-007 into A (contract), B (destructive review), C (pure runtime/SDK), and places SR-008E alongside it as an independent qualification track. Both applicable gates must pass before VNEXT-008 promotion. VNEXT-010A is architecture selection under equivalent branch-aware workloads, VNEXT-010B performance tuning. See [guarantee register](GUARANTEES.md) for scoped evidence, counterexamples and open conditions. These are qualification gates, not completion claims.
+
+### First execution under ADR-0006 (04.12.2026)
+
+[SR-008E-1](experiments/SR-008E-1.md): two matched SQLite syscall controls show additional post-unlink directory fdatasync in EXTRA; three VNX5 DELETE/EXTRA post-COMMIT/pre-response VM cases PASS for raw, action and document. All cuts had zero dirty entries. Full SR-008E remains OPEN. [VNEXT-007A](contracts/VNEXT-007A.md) private typed contract draft 0.1 ready for destructive review, not runtime implementation. Local candidate evidence commit 8b634f6e41a1abb4708d9ce24483cb91c2f9732c. Next 007B and remaining SR-008E gates; no promotion to 008 yet.
