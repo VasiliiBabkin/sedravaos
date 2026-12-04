@@ -1,0 +1,36 @@
+# Register of architectural guarantees
+
+2026-12-04. Evidence register, not certification or a progress percentage.
+Constitution P01–P13 remains binding. Status applies only to the named
+implementation, environment and adversarial scenarios. A later change may
+invalidate evidence without invalidating the intended guarantee.
+
+Status: OPEN (not adequately tested), VIOLATED (counterexample), CONDITIONAL
+(named scenarios passed). No promotion based solely on a test count. A failed
+mandatory invariant blocks promotion until corrected and requalified.
+Evidence must retain negative results, exact source/build identity, environment,
+test procedure, observed outcomes and limitations. Re-run affected guarantees
+after changes to schema, storage, policy, protocol, runtime, recovery or host.
+
+| ID | Guarantee | Attempt to violate | Evidence and scope | Status / next gate |
+|---|---|---|---|---|
+| G01 | Atomic data and receipt | Interrupt commit; replay exact and modified request | [VNEXT-006](experiments/VNEXT-006.md), VNX5 process tests | CONDITIONAL; VM qualification SR-008E |
+| G02 | Success only after durable commit | Cut VM after COMMIT and after reply | [SR-008A](experiments/SR-008A.md): original VNX2 DELETE/FULL loses committed state before response; EXTRA correction passes five named scenarios | VIOLATED for original FULL; CONDITIONAL corrected pinned VNX2 only; VNX5 OPEN |
+| G03 | Current authority governs historical data and receipt disclosure | Revoke/classify, checkout, query and replay | VNEXT-005/006, synthetic sessions; not arbitrary administrator or independent application isolation | CONDITIONAL; subject and restore gates |
+| G04 | No duplicate execution of an ordered request | Lost result, replay, cancel race, repeated ACK | [VNEXT-004](experiments/VNEXT-004.md), [VNEXT-006](experiments/VNEXT-006.md); bounded stream, exact typed digest | CONDITIONAL; backup rollback and VM tests |
+| G05 | Protected domain rule cannot be bypassed by raw write | Negative transfer, concurrent transfers, legacy CLI mutation | [VNEXT-005](experiments/VNEXT-005.md); fixed disjoint pair, trusted executor | CONDITIONAL fixed policy; general rules OPEN |
+| G06 | Coherent document revision | Concurrent edit, malformed UTF-8, max size, historical classification | VNEXT-006, canonical L-DOC, 31 x 64 KiB, process loss | CONDITIONAL; VM loss, retention, larger docs OPEN |
+| G07 | Guest computes without ambient effects | Filesystem/network/process/clock/random, malformed values, resource exhaustion | Native demonstration has full core dependencies, not isolated | OPEN VNEXT-007 |
+| G08 | Subject isolation and bounded authority lifecycle | Cross-subject handle, confused deputy, grant chain, revocation race | Synthetic Linux UID/bearer fixture only | OPEN VNEXT-008 |
+| G09 | Controlled external effects with honest uncertain result | Lost external response, duplicate delivery, revoke, retry | Internal receipt not external exactly-once proof | OPEN VNEXT-009 |
+| G10 | History remains correct and affordable under branch/concurrent load | Deep historical reads, fork, checkout, compaction while reading | [SR-003B](experiments/SR-003B.md), synthetic layout comparison; VNX5 full root copy | OPEN equivalent semantics VNEXT-010A/B |
+| G11 | Disaster restore does not revive revoked authority or repeat effects | Restore old backup; lose separate authority journal; mix state planes | No qualified rollback fencing | OPEN SERVER-003 |
+| G12 | Schema migration is crash safe and old writers rejected | Interrupted migration, wrong version, old binary, repeated cutover | Schema guards; no VNX5 migration | OPEN |
+| G13 | Retention and deletion respect owner policy | Retrieve erased content from history, cache, backup or receipt | No comprehensive erasure qualification | OPEN |
+| G14 | No disclosure beyond stated threat model | Object allocation identifiers, length, timing, metadata | VNX5 numeric segment IDs disclose allocation activity potentially | OPEN; explicit threat model before public exposure |
+| G15 | Independent reproducibility | Rebuild exact binaries, rerun negative and positive tests | Reports public; full candidate source publication incomplete | OPEN |
+
+No guarantee of physical power-loss equivalence, arbitrary cross-kind batch
+atomicity, exactly-once external effects, physical erasure, or security against
+a privileged database owner. Unknown is not proof of failure. Keep the four
+contract attack families as a minimum, not a sufficient condition for ABI freeze.

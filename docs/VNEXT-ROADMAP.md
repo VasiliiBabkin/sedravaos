@@ -58,3 +58,7 @@ Existing SR reports remain historical. The v5 isolated group-commit experiment S
 ## Accepted target profile (04.12.2026)
 
 Owner approved **SedravaOS Server first**, with Desktop remaining a planned profile of the same architecture. See [ADR-0005](adr/0005-server-first.md). VNEXT-007 through VNEXT-010 cover pure execution and typed SDK, subjects, mediated network/effects, then history and performance. SERVER-001 through SERVER-004 cover the private Linux-based bootable VM, hostile-load qualification, migration/backup/update and a restricted real application. Existing recovery, retention, migration and R6 comparison gates remain mandatory; no production promotion and no independent kernel decision. The next implementation task remains VNEXT-007.
+
+## Review-driven qualification gates (04.12.2026)
+
+[ADR-0006](adr/0006-qualification-gates.md) splits VNEXT-007 into A (contract), B (destructive review), C (pure runtime/SDK), and places SR-008E alongside it as an independent qualification track. Both applicable gates must pass before VNEXT-008 promotion. VNEXT-010A is architecture selection under equivalent branch-aware workloads, VNEXT-010B performance tuning. See [guarantee register](GUARANTEES.md) for scoped evidence, counterexamples and open conditions. These are qualification gates, not completion claims.
