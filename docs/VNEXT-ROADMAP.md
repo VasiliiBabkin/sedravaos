@@ -8,6 +8,7 @@
 - [ADR-0002: snapshots and transaction dependencies](adr/0002-snapshot-transactions.md)
 - [ADR-0003: Sedrava guest boundary](adr/0003-sedrava-guest.md)
 - [ADR-0004: unified development line](adr/0004-vnext-line.md)
+- [ADR-0005: server-first practical profile](adr/0005-server-first.md)
 
 ## Gates, in order
 
@@ -52,3 +53,8 @@ Existing SR reports remain historical. The v5 isolated group-commit experiment S
 ## Progress: VNEXT-006 (03.12.2026)
 
 [VNEXT-006](experiments/VNEXT-006.md) adds canonical L-DOC to the same VNX5 stream/receipt/ACK/cancellation contract as raw and action operations, opaque document snapshot and broker allocated segment IDs. 44 tests/groups PASS including actual mixed journal recovery, 31 x 64 KiB round trip and pinned native Sedrava transitions (1048637 bytes, 17 segments). Local commit 7bca65947b3f384ad305dee8b10200d2676c4c9d. Conditional GO for research. Not arbitrary atomic cross-kind batches; old DocumentStore contract must be revised rather than fabricated generation/version; native demonstration has no persistent journal. Next typed guest contract, pure runtime boundary and SDK; then history/patch optimization, migrations and VM fault reruns. Schema 11 not migrated or power-qualified. Full experimental source publication remains incomplete.
+
+
+## Accepted target profile (04.12.2026)
+
+Owner approved **SedravaOS Server first**, with Desktop remaining a planned profile of the same architecture. See [ADR-0005](adr/0005-server-first.md). VNEXT-007 through VNEXT-010 cover pure execution and typed SDK, subjects, mediated network/effects, then history and performance. SERVER-001 through SERVER-004 cover the private Linux-based bootable VM, hostile-load qualification, migration/backup/update and a restricted real application. Existing recovery, retention, migration and R6 comparison gates remain mandatory; no production promotion and no independent kernel decision. The next implementation task remains VNEXT-007.

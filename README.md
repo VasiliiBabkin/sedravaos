@@ -2,7 +2,7 @@
 
 Research project for a data-centric operating environment and, conditionally, a standalone operating system.
 
-**Status: R0 research gate open; R1 embedded storage and R2 authority engineering spikes implemented and tested (231 cumulative completed groups/tests including negative reproductions; 12 typed-note tests in R5-005; prior kernel and browser evidence retained). No bootable OS, security proof or performance claims.**
+**Status (2026-12-04): experimental Linux-hosted core, VNEXT-006/VNX5; common receipts for ordinary objects, fixed domain actions and L-DOC, with 44 tests/groups in the latest recorded campaign. Full experimental source publication remains incomplete. No bootable product, security proof or qualified server performance.**
 
 ## Project constitution
 
@@ -11,6 +11,8 @@ Research project for a data-centric operating environment and, conditionally, a 
 ## Current development direction
 
 After independent architecture review, the project is stabilizing a single vNext research line. v5/main is the behavioral reference; v6 and storage experiments are starting evidence, not a released core. New public ABI and GUI expansion are paused until the contracts are validated. See [vNext roadmap and ADRs](docs/VNEXT-ROADMAP.md).
+
+**First practical target: SedravaOS Server.** Owner-approved [ADR-0005](docs/adr/0005-server-first.md) establishes a minimal Linux-based server VM as the first target profile, with Desktop retained on the same core. Standalone kernel work remains conditional on R6. No production deployment is authorized.
 
 ## Architecture declaration
 
