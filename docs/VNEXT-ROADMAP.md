@@ -66,3 +66,7 @@ Owner approved **SedravaOS Server first**, with Desktop remaining a planned prof
 ### First execution under ADR-0006 (04.12.2026)
 
 [SR-008E-1](experiments/SR-008E-1.md): two matched SQLite syscall controls show additional post-unlink directory fdatasync in EXTRA; three VNX5 DELETE/EXTRA post-COMMIT/pre-response VM cases PASS for raw, action and document. All cuts had zero dirty entries. Full SR-008E remains OPEN. [VNEXT-007A](contracts/VNEXT-007A.md) private typed contract draft 0.1 ready for destructive review, not runtime implementation. Local candidate evidence commit 8b634f6e41a1abb4708d9ce24483cb91c2f9732c. Next 007B and remaining SR-008E gates; no promotion to 008 yet.
+
+### SR-008E-2 / 007B installment 1 (04.12.2026)
+
+[SR-008E-2](experiments/SR-008E-2.md): four additional VNX5 VM pairs PASS, including two nonempty-cache faults and two actual mixed-journal recoveries; 12 controls PASS. Seven VNX5 VM pairs cumulatively, only named scenarios qualified. [007B](contracts/VNEXT-007B.md): four passing review groups, three reproduced limitations (global snapshot starvation, allocation metadata, omitted computation dependency). [007A draft 0.2](contracts/VNEXT-007A.md) narrows claims. Local evidence commit af41b3dc74ce5fd3d41646d56ab94c1675b1d7b8. No public ABI freeze, no VNEXT-008 promotion. Next address subject-level resource admission, opaque guest document identifiers, tracked computation dependencies and remaining fault gates. No final backend choice.

@@ -1,0 +1,166 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "vm_trials": [
+    {
+      "profile": "DELETE",
+      "phase": "DOC-DIRTY_CUT",
+      "cut": {
+        "marker": "BLOCK_CUT DOC-DIRTY_CUT",
+        "block_stats": {
+          "writes": 135,
+          "flushes": 90,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3568,
+          "discarded_sectors": 200
+        },
+        "fault": {
+          "dirty_at_fault": 200,
+          "writes_at_fault": 135,
+          "flushes_before_fault": 90,
+          "failed_flushes": 1,
+          "partial_bytes": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE DOC-DIRTY_CUT {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"receipt_before_ack\": 3, \"events\": 0, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 27,
+          "flushes": 16,
+          "fua": 0,
+          "reads": 277,
+          "persisted_sectors": 496,
+          "discarded_sectors": 0
+        },
+        "fault": null
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "ACTION-FLUSH_EIO",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY ACTION-FLUSH_EIO",
+        "block_stats": {
+          "writes": 137,
+          "flushes": 90,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3312,
+          "discarded_sectors": 200
+        },
+        "fault": {
+          "dirty_at_fault": 184,
+          "writes_at_fault": 135,
+          "flushes_before_fault": 90,
+          "failed_flushes": 3,
+          "partial_bytes": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE ACTION-FLUSH_EIO {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"receipt_before_ack\": 3, \"events\": 0, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 27,
+          "flushes": 16,
+          "fua": 0,
+          "reads": 271,
+          "persisted_sectors": 496,
+          "discarded_sectors": 0
+        },
+        "fault": null
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "JOURNAL_CANCEL",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY JOURNAL_CANCEL",
+        "block_stats": {
+          "writes": 230,
+          "flushes": 157,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 6160,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE JOURNAL_CANCEL {\"values\": {\"1\": 7, \"2\": 23, \"3\": 99}, \"ack\": 4, \"retired\": true, \"segments\": 2, \"action_events\": 1}",
+        "block_stats": {
+          "writes": 74,
+          "flushes": 48,
+          "fua": 0,
+          "reads": 251,
+          "persisted_sectors": 1728,
+          "discarded_sectors": 0
+        }
+      },
+      "journal_recovery": {
+        "before": [
+          "pending",
+          "pending",
+          "pending",
+          "pending"
+        ],
+        "queries": [
+          0,
+          0,
+          0,
+          7
+        ],
+        "ack": 4,
+        "retired": true
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "JOURNAL_ACK",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY JOURNAL_ACK",
+        "block_stats": {
+          "writes": 273,
+          "flushes": 187,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 7208,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE JOURNAL_ACK {\"values\": {\"1\": 7, \"2\": 23, \"3\": 99}, \"ack\": 4, \"retired\": true, \"segments\": 2, \"action_events\": 1}",
+        "block_stats": {
+          "writes": 31,
+          "flushes": 18,
+          "fua": 0,
+          "reads": 358,
+          "persisted_sectors": 680,
+          "discarded_sectors": 0
+        }
+      },
+      "journal_recovery": {
+        "before": [
+          "committed",
+          "committed",
+          "committed",
+          "cancelled"
+        ],
+        "queries": [],
+        "ack": 4,
+        "retired": true
+      }
+    }
+  ],
+  "controls": {
+    "device": 10,
+    "journal": 2,
+    "passed": 12
+  },
+  "review": {
+    "passing_groups": 4,
+    "reproduced_limitations": [
+      "B01",
+      "B02",
+      "B03"
+    ],
+    "job": "job_01M90TEXJZ005E7AFKZTCZFK1X"
+  }
+}

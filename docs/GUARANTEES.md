@@ -14,23 +14,27 @@ after changes to schema, storage, policy, protocol, runtime, recovery or host.
 
 | ID | Guarantee | Attempt to violate | Evidence and scope | Status / next gate |
 |---|---|---|---|---|
-| G01 | Atomic data and receipt | Interrupt commit; replay exact and modified request | [VNEXT-006](experiments/VNEXT-006.md), VNX5 process tests and [SR-008E-1](experiments/SR-008E-1.md) three post-COMMIT VM scenarios | CONDITIONAL; wider VM qualification remains OPEN |
-| G02 | Success only after durable commit | Cut VM after COMMIT and after reply | [SR-008A](experiments/SR-008A.md): original VNX2 DELETE/FULL loses committed state before response; EXTRA correction passes five named scenarios | VIOLATED for original FULL; CONDITIONAL corrected pinned VNX2 only; VNX5 three post-COMMIT/pre-response DELETE/EXTRA scenarios CONDITIONAL; full SR-008E OPEN |
+| G01 | Atomic data and receipt | Interrupt commit; replay exact and modified request | [VNEXT-006](experiments/VNEXT-006.md), VNX5 process tests and [SR-008E-1](experiments/SR-008E-1.md) three post-COMMIT VM scenarios; [SR-008E-2](experiments/SR-008E-2.md) in-flight document and action fault tests | CONDITIONAL; wider VM qualification remains OPEN |
+| G02 | Success only after durable commit | Cut VM after COMMIT and after reply | [SR-008A](experiments/SR-008A.md): original VNX2 DELETE/FULL loses committed state before response; EXTRA correction passes five named scenarios | VIOLATED for original FULL; CONDITIONAL corrected pinned VNX2 only; VNX5 seven DELETE/EXTRA VM scenarios CONDITIONAL; full SR-008E OPEN |
 | G03 | Current authority governs historical data and receipt disclosure | Revoke/classify, checkout, query and replay | VNEXT-005/006, synthetic sessions; not arbitrary administrator or independent application isolation | CONDITIONAL; subject and restore gates |
-| G04 | No duplicate execution of an ordered request | Lost result, replay, cancel race, repeated ACK | [VNEXT-004](experiments/VNEXT-004.md), [VNEXT-006](experiments/VNEXT-006.md); bounded stream, exact typed digest | CONDITIONAL; backup rollback and VM tests |
+| G04 | No duplicate execution of an ordered request | Lost result, replay, cancel race, repeated ACK | [VNEXT-004](experiments/VNEXT-004.md), [VNEXT-006](experiments/VNEXT-006.md); bounded stream, exact typed digest; SR-008E-2 mixed journal cancellation/ACK VM cases | CONDITIONAL; backup rollback and wider VM tests |
 | G05 | Protected domain rule cannot be bypassed by raw write | Negative transfer, concurrent transfers, legacy CLI mutation | [VNEXT-005](experiments/VNEXT-005.md); fixed disjoint pair, trusted executor | CONDITIONAL fixed policy; general rules OPEN |
 | G06 | Coherent document revision | Concurrent edit, malformed UTF-8, max size, historical classification | VNEXT-006, canonical L-DOC, 31 x 64 KiB, process loss; SR-008E-1 post-COMMIT VM document test | CONDITIONAL; broader VM loss, retention, larger docs OPEN |
 | G07 | Guest computes without ambient effects | Filesystem/network/process/clock/random, malformed values, resource exhaustion | Native demonstration has full core dependencies, not isolated; [007A draft](contracts/VNEXT-007A.md) | OPEN VNEXT-007B/C |
-| G08 | Subject isolation and bounded authority lifecycle | Cross-subject handle, confused deputy, grant chain, revocation race | Synthetic Linux UID/bearer fixture only | OPEN VNEXT-008 |
+| G08 | Subject isolation and bounded authority lifecycle | Cross-subject handle, confused deputy, grant chain, revocation race | Synthetic Linux UID/bearer fixture; [007B B01](contracts/VNEXT-007B.md): one session fills all 32 handles, denies another | VIOLATED proposed resource isolation in current fixture; subjects OPEN VNEXT-008 |
 | G09 | Controlled external effects with honest uncertain result | Lost external response, duplicate delivery, revoke, retry | Internal receipt not external exactly-once proof | OPEN VNEXT-009 |
 | G10 | History remains correct and affordable under branch/concurrent load | Deep historical reads, fork, checkout, compaction while reading | [SR-003B](experiments/SR-003B.md), synthetic layout comparison; VNX5 full root copy | OPEN equivalent semantics VNEXT-010A/B |
 | G11 | Disaster restore does not revive revoked authority or repeat effects | Restore old backup; lose separate authority journal; mix state planes | No qualified rollback fencing | OPEN SERVER-003 |
 | G12 | Schema migration is crash safe and old writers rejected | Interrupted migration, wrong version, old binary, repeated cutover | Schema guards; no VNX5 migration | OPEN |
 | G13 | Retention and deletion respect owner policy | Retrieve erased content from history, cache, backup or receipt | No comprehensive erasure qualification | OPEN |
-| G14 | No disclosure beyond stated threat model | Object allocation identifiers, length, timing, metadata | VNX5 numeric segment IDs disclose allocation activity potentially | OPEN; explicit threat model before public exposure |
+| G14 | No disclosure beyond stated threat model | Object allocation identifiers, length, timing, metadata | [007B B02](contracts/VNEXT-007B.md): segment ID gap 301→305 with three intervening allocations, disjoint grants | VIOLATED proposed allocation-order concealment; other channels OPEN |
 | G15 | Independent reproducibility | Rebuild exact binaries, rerun negative and positive tests | Reports public; full candidate source publication incomplete | OPEN |
 
 No guarantee of physical power-loss equivalence, arbitrary cross-kind batch
 atomicity, exactly-once external effects, physical erasure, or security against
 a privileged database owner. Unknown is not proof of failure. Keep the four
 contract attack families as a minimum, not a sufficient condition for ABI freeze.
+
+### Contract review refinement (04.12.2026)
+
+[007B](contracts/VNEXT-007B.md) B03 reproduces an omitted dependency outside the declared raw snapshot; declared joint snapshot correctly conflicts. Raw CAS is not complete arbitrary computation provenance. ACK is a client instruction, not proof of durable local journal. Draft [007A 0.2](contracts/VNEXT-007A.md) clarifies both. Public ABI remains NO-GO.
