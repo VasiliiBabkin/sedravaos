@@ -70,3 +70,18 @@ Owner approved **SedravaOS Server first**, with Desktop remaining a planned prof
 ### SR-008E-2 / 007B installment 1 (04.12.2026)
 
 [SR-008E-2](experiments/SR-008E-2.md): four additional VNX5 VM pairs PASS, including two nonempty-cache faults and two actual mixed-journal recoveries; 12 controls PASS. Seven VNX5 VM pairs cumulatively, only named scenarios qualified. [007B](contracts/VNEXT-007B.md): four passing review groups, three reproduced limitations (global snapshot starvation, allocation metadata, omitted computation dependency). [007A draft 0.2](contracts/VNEXT-007A.md) narrows claims. Local evidence commit af41b3dc74ce5fd3d41646d56ab94c1675b1d7b8. No public ABI freeze, no VNEXT-008 promotion. Next address subject-level resource admission, opaque guest document identifiers, tracked computation dependencies and remaining fault gates. No final backend choice.
+
+### VNEXT-007B installment 2 and PQC (06.12.2026)
+
+[VNX6](contracts/VNEXT-007B-2.md), schema 12, corrects the tested B01
+single-subject snapshot starvation and B02 segment-number channel; B03
+bounded trusted arithmetic only, ordinary raw CAS still declared-set.
+14 Rust unit tests, 2 journal unit tests, 8 actual integration groups PASS,
+including two compute SIGKILL barriers and mixed four-kind client recovery.
+Local source commit ab1ca90f51b8c3fd7b7471f9ca90244d041ffbd5. VNX6 not VM-qualified or migrated; public ABI
+NO-GO. [ADR-0007](adr/0007-pqc-profile.md) establishes PQC and crypto agility
+from design start. [PQC-001](experiments/PQC-001.md) 4 smoke groups PASS
+on installed OpenSSL 3.5.10, including strict hybrid TLS group rejection
+of classical-only offer. Not PQ authentication or deployed integration.
+Next 007C typed pure runtime/SDK and VNX6 VM qualification; subject and
+network key lifecycle at 008/009, signed updates and recovery SERVER-003.

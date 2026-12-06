@@ -38,3 +38,22 @@ contract attack families as a minimum, not a sufficient condition for ABI freeze
 ### Contract review refinement (04.12.2026)
 
 [007B](contracts/VNEXT-007B.md) B03 reproduces an omitted dependency outside the declared raw snapshot; declared joint snapshot correctly conflicts. Raw CAS is not complete arbitrary computation provenance. ACK is a client instruction, not proof of durable local journal. Draft [007A 0.2](contracts/VNEXT-007A.md) clarifies both. Public ABI remains NO-GO.
+
+### VNX6 and cryptography (06.12.2026)
+
+[007B-2](contracts/VNEXT-007B-2.md): VNX5 counterexamples retained.
+For VNX6 in one broker and up to eight trusted registered subjects, B01
+reserved snapshots and B02 content view PASS in named tests (G08/G14
+CONDITIONAL for these narrow properties only). Full independent identity,
+other resources, global metadata and timing remain OPEN. B03 arithmetic
+executor derives all LOAD/target dependencies; arbitrary raw computations
+remain outside that guarantee. G01/G04 process recovery for four operation
+kinds CONDITIONAL; VNX6 VM durability OPEN.
+
+| ID | Guarantee | Attempt to violate | Evidence and scope | Status / next gate |
+|---|---|---|---|---|
+| G16 | Mandatory hybrid key agreement cannot silently fall back | Offer classical-only TLS group | [PQC-001](experiments/PQC-001.md), OpenSSL loopback, classical certificate | CONDITIONAL smoke only; integrated network OPEN |
+| G17 | Updates authenticate exact artifact and resist rollback | Alter manifest, substitute key, replay old release | PQC-001 signature smoke detects changed message; no actual update verifier | OPEN SERVER-003; [ADR-0007](adr/0007-pqc-profile.md) |
+
+PQC algorithms do not by themselves establish authority, freshness, rollback
+resistance or secure implementation.
