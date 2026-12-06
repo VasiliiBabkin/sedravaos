@@ -67,3 +67,13 @@ syscall/transport/limit tests; full guest isolation OPEN. Native prefilter
 startup, vDSO/CPU/timing channels, trusted launcher, subject and manifest
 binding, complete dependency tracking and mediated persistence are
 separate gates. No network or PQC keys in the pure worker.
+
+### Mediated execution (06.12.2026)
+
+G01/G03/G04/G06/G07: [007C-2](contracts/VNEXT-007C-2.md) provides
+conditional evidence for a trusted installed mapping, complete declared
+state snapshot, raw/doc commit, live read revocation and mixed
+process recovery. Worker output is not proof of arbitrary business
+invariants. Local source/manifest digest is not a digital signature
+(G17 remains OPEN). Trusted root fixture is not production launcher,
+subject isolation or VM durability evidence.

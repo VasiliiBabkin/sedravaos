@@ -98,3 +98,15 @@ for named controls, not complete sandbox or deployed SDK. Next mediated
 typed intent bridge, authenticated program/manifest binding, aggregate
 budgets and VNX6 VM qualification. ADR-0007 unchanged; cryptographic
 keys and network effects remain outside pure worker.
+
+### VNEXT-007C installment 2 (06.12.2026)
+
+[007C-2](contracts/VNEXT-007C-2.md) connects actual isolated Sedrava
+transitions to VNX6 through a trusted manifest-bound adapter and V6
+journal. Six integration groups PASS: scalar/read-only conflict,
+source and journal manifest binding, actual adapter SIGKILL/restart,
+revocation/cancel, document editing and 1104012-byte exact round trip
+after a concurrent conflict. Local source commit b9ee8cb6ac7682898e0b3e93ee97719a82f45574. One
+homogeneous operation per transition, no arbitrary domain policy or
+signed loader. VNX6 VM qualification and production isolation remain
+OPEN. No public ABI or 008 promotion.
