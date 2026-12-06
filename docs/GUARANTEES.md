@@ -57,3 +57,13 @@ kinds CONDITIONAL; VNX6 VM durability OPEN.
 
 PQC algorithms do not by themselves establish authority, freshness, rollback
 resistance or secure implementation.
+
+### Pure worker first evidence (06.12.2026)
+
+G07: [007C-1](contracts/VNEXT-007C-1.md), actual separately built Sedrava
+pure modules, 32 library tests, 8 process/control groups, Linux seccomp
+and individual process resource limits. CONDITIONAL only for named
+syscall/transport/limit tests; full guest isolation OPEN. Native prefilter
+startup, vDSO/CPU/timing channels, trusted launcher, subject and manifest
+binding, complete dependency tracking and mediated persistence are
+separate gates. No network or PQC keys in the pure worker.

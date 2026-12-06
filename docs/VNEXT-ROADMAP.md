@@ -85,3 +85,16 @@ on installed OpenSSL 3.5.10, including strict hybrid TLS group rejection
 of classical-only offer. Not PQ authentication or deployed integration.
 Next 007C typed pure runtime/SDK and VNX6 VM qualification; subject and
 network key lifecycle at 008/009, signed updates and recovery SERVER-003.
+
+### VNEXT-007C installment 1 (06.12.2026)
+
+[007C-1](contracts/VNEXT-007C-1.md): standalone pure Sedrava worker from
+pinned upstream modules, pruned offline lock, private full-state
+transport, Linux x86_64 default-deny syscall filter and unprivileged
+resource-bounded test launcher. 32 library tests and 8 integration/control
+groups PASS, including 11 denied syscalls, resource limits and a native
+1048638-byte document round trip. Local commit d394ec2e82f78c8e3c7c67be30afcdddfab6f8ac. Conditional
+for named controls, not complete sandbox or deployed SDK. Next mediated
+typed intent bridge, authenticated program/manifest binding, aggregate
+budgets and VNX6 VM qualification. ADR-0007 unchanged; cryptographic
+keys and network effects remain outside pure worker.
