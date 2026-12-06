@@ -77,3 +77,15 @@ process recovery. Worker output is not proof of arbitrary business
 invariants. Local source/manifest digest is not a digital signature
 (G17 remains OPEN). Trusted root fixture is not production launcher,
 subject isolation or VM durability evidence.
+
+### Signed applications (06.12.2026)
+
+G17: [007C-3](contracts/VNEXT-007C-3.md) ML-DSA-65 signature, exact
+artifact/source binding, independent local permission check, same-version
+equivocation and older-release rejection across ordinary registry restart,
+interrupted pre-COMMIT install recovery and actual signed application
+execution. CONDITIONAL named controls, not system-update qualification.
+G11/G17 counterexample: intact older local registry accepted absent
+independent minimum; configured minimum rejects old package but is not
+durable external rollback fencing. Key lifecycle, policy provenance,
+atomic update/stream migration, VM faults remain OPEN.

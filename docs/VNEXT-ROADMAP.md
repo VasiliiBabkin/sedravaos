@@ -110,3 +110,15 @@ after a concurrent conflict. Local source commit b9ee8cb6ac7682898e0b3e93ee97719
 homogeneous operation per transition, no arbitrary domain policy or
 signed loader. VNX6 VM qualification and production isolation remain
 OPEN. No public ABI or 008 promotion.
+
+### VNEXT-007C installment 3 (06.12.2026)
+
+[007C-3](contracts/VNEXT-007C-3.md): ML-DSA-65 signed application package,
+pinned publisher key, canonical manifest, independent local permission
+policy and transactional version registry. 4 controls + 1 actual mediated
+execution group PASS. Local source commit 6895720f93705baddedddc1ce6c00070a1498591. Negative rollback
+control: intact older registry accepted without an independent trusted
+minimum; configured minimum rejects it. No external monotonic storage,
+automatic live upgrade, PKI or system-update qualification. Next qualify
+VNX6 in VM and examine launcher, subject identity and trust lifecycle.
+ADR-0007 unchanged; no public ABI or 008 promotion.
