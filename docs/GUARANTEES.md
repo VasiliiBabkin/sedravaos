@@ -102,3 +102,16 @@ ML-DSA-65 proof, single-use challenge, key/subject/purpose binding,
 expiry and in-memory key epoch controls CONDITIONAL. Actual independent
 authentication/session binding, durable revocation and trust lifecycle
 OPEN. No public admission endpoint.
+
+### Matched block faults and durable trust policy (07.12.2026)
+
+G01/G02/G04/G06: [SR-008F-2](experiments/SR-008F-2.md) VNX6 DELETE and
+WAL both recover old exact state on named document dirty-cache cut and
+action FLUSH EIO tests. CONDITIONAL; eight VM pairs cumulative.
+Torn/reordered sector model controls do not establish guest qualification.
+G08: [PROOF-2](contracts/VNEXT-008-PROOF-2.md) local key policy epoch and
+revocation survive process restart and interrupted update; live policy
+checked through proof verification. No broker sessions issued or revoked.
+G11 counterexample: actual old policy backup accepts previous key absent
+independent minimum epoch, externally configured floor rejects. Durable
+external trust floor and cross-plane recovery remain OPEN.

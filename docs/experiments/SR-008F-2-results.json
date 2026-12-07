@@ -1,0 +1,163 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "job": "job_01M979H362009466330N16X0VW",
+  "vm_trials": [
+    {
+      "profile": "DELETE",
+      "phase": "DOC-DIRTY_CUT",
+      "cut": {
+        "marker": "BLOCK_CUT DOC-DIRTY_CUT",
+        "block_stats": {
+          "writes": 145,
+          "flushes": 96,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3784,
+          "discarded_sectors": 200
+        },
+        "fault": {
+          "dirty_at_fault": 200,
+          "writes_at_fault": 145,
+          "flushes_before_fault": 96,
+          "failed_flushes": 1,
+          "partial_bytes": 0
+        },
+        "seconds": 44.3
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE DOC-DIRTY_CUT {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"receipt_before_ack\": 3, \"events\": 0, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 27,
+          "flushes": 16,
+          "fua": 0,
+          "reads": 265,
+          "persisted_sectors": 496,
+          "discarded_sectors": 0
+        },
+        "fault": null,
+        "seconds": 31.04
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "ACTION-FLUSH_EIO",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY ACTION-FLUSH_EIO",
+        "block_stats": {
+          "writes": 147,
+          "flushes": 96,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3528,
+          "discarded_sectors": 200
+        },
+        "fault": {
+          "dirty_at_fault": 184,
+          "writes_at_fault": 145,
+          "flushes_before_fault": 96,
+          "failed_flushes": 3,
+          "partial_bytes": 0
+        },
+        "seconds": 36.91
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE ACTION-FLUSH_EIO {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"receipt_before_ack\": 3, \"events\": 0, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 27,
+          "flushes": 16,
+          "fua": 0,
+          "reads": 256,
+          "persisted_sectors": 496,
+          "discarded_sectors": 0
+        },
+        "fault": null,
+        "seconds": 31.33
+      },
+      "client_status": 3,
+      "ext4_read_only_remount": true
+    },
+    {
+      "profile": "WAL",
+      "phase": "DOC-DIRTY_CUT",
+      "cut": {
+        "marker": "BLOCK_CUT DOC-DIRTY_CUT",
+        "block_stats": {
+          "writes": 150,
+          "flushes": 100,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3888,
+          "discarded_sectors": 56
+        },
+        "fault": {
+          "dirty_at_fault": 56,
+          "writes_at_fault": 150,
+          "flushes_before_fault": 100,
+          "failed_flushes": 1,
+          "partial_bytes": 0
+        },
+        "seconds": 44.42
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS WAL DOC-DIRTY_CUT {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"receipt_before_ack\": 3, \"events\": 0, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 18,
+          "flushes": 10,
+          "fua": 0,
+          "reads": 278,
+          "persisted_sectors": 304,
+          "discarded_sectors": 0
+        },
+        "fault": null,
+        "seconds": 31.45
+      }
+    },
+    {
+      "profile": "WAL",
+      "phase": "ACTION-FLUSH_EIO",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY ACTION-FLUSH_EIO",
+        "block_stats": {
+          "writes": 152,
+          "flushes": 100,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3632,
+          "discarded_sectors": 72
+        },
+        "fault": {
+          "dirty_at_fault": 56,
+          "writes_at_fault": 150,
+          "flushes_before_fault": 100,
+          "failed_flushes": 3,
+          "partial_bytes": 0
+        },
+        "seconds": 40.7
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS WAL ACTION-FLUSH_EIO {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"receipt_before_ack\": 3, \"events\": 0, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 18,
+          "flushes": 10,
+          "fua": 0,
+          "reads": 299,
+          "persisted_sectors": 304,
+          "discarded_sectors": 0
+        },
+        "fault": null,
+        "seconds": 36.51
+      },
+      "client_status": 3,
+      "ext4_read_only_remount": true
+    }
+  ],
+  "device_controls": {
+    "passed": 10
+  },
+  "policy_controls": {
+    "groups": 4,
+    "passed": 4,
+    "job": "job_01M979QS0Q00JZAS0PVWE5V42P",
+    "counterexample": "old SQLite backup accepts revoked key absent independent minimum"
+  }
+}

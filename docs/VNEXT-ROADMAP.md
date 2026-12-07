@@ -134,3 +134,16 @@ retained as fixture failure, excluded. [VNEXT-008-PROOF-1](contracts/VNEXT-008-P
 session issuance or durable identity epoch. Local evidence commit e11672681c73dc97d3f37745ee6ccff9190b3d65.
 Remaining VNX6 in-flight faults, WAL, recovery and isolation gates OPEN.
 No promotion to 008 or public ABI; ADR-0007 unchanged.
+
+### SR-008F-2 / persistent subject policy (07.12.2026)
+
+[SR-008F-2](experiments/SR-008F-2.md): four matched VNX6 in-flight VM
+pairs PASS, DELETE and WAL document dirty-cache cut and action FLUSH EIO.
+Discarded sectors 200/200 vs 56/72, all recovered old state with no false
+receipt; no performance/backend choice conclusion. Eight VNX6 pairs
+cumulatively. Ten repeated block-model controls PASS.
+[PROOF-2](contracts/VNEXT-008-PROOF-2.md): four local durable ML-DSA-65
+trust-policy groups PASS, actual backup rollback counterexample remains.
+Local evidence commit 805906c6ca4800ee8216b01acc9b3e129f061fed. Next VNX6 torn/subset faults, WAL
+post-COMMIT/mixed journal, actual session binding and rollback fencing.
+No public ABI or 008 promotion.
