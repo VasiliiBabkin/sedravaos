@@ -115,3 +115,18 @@ checked through proof verification. No broker sessions issued or revoked.
 G11 counterexample: actual old policy backup accepts previous key absent
 independent minimum epoch, externally configured floor rejects. Durable
 external trust floor and cross-plane recovery remain OPEN.
+
+### Partial-write recovery and atomic subject epoch (07.12.2026)
+
+G01/G02/G04/G06: [SR-008F-3](experiments/SR-008F-3.md) schema12
+DELETE/WAL named torn-sector and out-of-order subset tests PASS,
+12 VM pairs cumulative, CONDITIONAL for exact faults. Physical
+hardware, broader fault combinations and other gates OPEN.
+G08: [PROOF-3](contracts/VNEXT-008-PROOF-3.md) actual local PQC proof
+mints scoped broker session. Schema12 counterexample: proof key
+revocation does not automatically revoke existing bearer. Separate
+schema13 candidate checks current epoch and key/artifact/store at mint,
+changes policy and revokes all old subject sessions atomically.
+Named process tests CONDITIONAL; independent identity, actual launcher,
+orphan admission, receipt reconciliation and VM qualification OPEN.
+G11 rollback fencing remains OPEN, including all-plane backup restore.

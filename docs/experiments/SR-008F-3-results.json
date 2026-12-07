@@ -1,0 +1,172 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "job": "job_01M97ARGAD00STVY1CW6Q02SKZ",
+  "vm_trials": [
+    {
+      "profile": "DELETE",
+      "phase": "DOC-TORN_CUT",
+      "cut": {
+        "marker": "BLOCK_CUT DOC-TORN_CUT",
+        "block_stats": {
+          "writes": 145,
+          "flushes": 96,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3728,
+          "discarded_sectors": 256
+        },
+        "fault": {
+          "dirty_at_fault": 256,
+          "writes_at_fault": 145,
+          "flushes_before_fault": 96,
+          "failed_flushes": 1,
+          "partial_bytes": 256,
+          "mixed_sector_verified": true
+        },
+        "seconds": 39.99
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE DOC-TORN_CUT {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"receipt_before_ack\": 3, \"events\": 0, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 27,
+          "flushes": 16,
+          "fua": 0,
+          "reads": 204,
+          "persisted_sectors": 496,
+          "discarded_sectors": 0
+        },
+        "fault": null,
+        "seconds": 35.5
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "DOC-SUBSET_1729_1",
+      "cut": {
+        "marker": "BLOCK_CUT DOC-SUBSET_1729_1",
+        "block_stats": {
+          "writes": 145,
+          "flushes": 96,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3784,
+          "discarded_sectors": 200
+        },
+        "fault": {
+          "seed": 1729,
+          "flush_ordinal": 1,
+          "dirty_at_fault": 200,
+          "changed_sectors": 47,
+          "persisted_subset": 23,
+          "omitted_changed": 24,
+          "out_of_offset_order": true,
+          "order_sha256": "e6d6526f1367275d79a07a2d4d5df7bfc21a28999bcf2299c2cbc1193d117a6a",
+          "failed_flushes": 1
+        },
+        "seconds": 39.97
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE DOC-SUBSET_1729_1 {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"receipt_before_ack\": 3, \"events\": 0, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 27,
+          "flushes": 16,
+          "fua": 0,
+          "reads": 272,
+          "persisted_sectors": 496,
+          "discarded_sectors": 0
+        },
+        "fault": null,
+        "seconds": 31.23
+      }
+    },
+    {
+      "profile": "WAL",
+      "phase": "DOC-TORN_CUT",
+      "cut": {
+        "marker": "BLOCK_CUT DOC-TORN_CUT",
+        "block_stats": {
+          "writes": 150,
+          "flushes": 100,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3832,
+          "discarded_sectors": 112
+        },
+        "fault": {
+          "dirty_at_fault": 112,
+          "writes_at_fault": 150,
+          "flushes_before_fault": 100,
+          "failed_flushes": 1,
+          "partial_bytes": 256,
+          "mixed_sector_verified": true
+        },
+        "seconds": 41.58
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS WAL DOC-TORN_CUT {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"receipt_before_ack\": 3, \"events\": 0, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 18,
+          "flushes": 10,
+          "fua": 0,
+          "reads": 297,
+          "persisted_sectors": 304,
+          "discarded_sectors": 0
+        },
+        "fault": null,
+        "seconds": 34.49
+      }
+    },
+    {
+      "profile": "WAL",
+      "phase": "DOC-SUBSET_1729_1",
+      "cut": {
+        "marker": "BLOCK_CUT DOC-SUBSET_1729_1",
+        "block_stats": {
+          "writes": 150,
+          "flushes": 100,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3888,
+          "discarded_sectors": 56
+        },
+        "fault": {
+          "seed": 1729,
+          "flush_ordinal": 1,
+          "dirty_at_fault": 56,
+          "changed_sectors": 17,
+          "persisted_subset": 8,
+          "omitted_changed": 9,
+          "out_of_offset_order": true,
+          "order_sha256": "b63b68057e98f8842a808bb773216e88197c62a1f1169bb871121f9f2a4c02c3",
+          "failed_flushes": 1
+        },
+        "seconds": 42.61
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS WAL DOC-SUBSET_1729_1 {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"receipt_before_ack\": 3, \"events\": 0, \"segments\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 20,
+          "flushes": 10,
+          "fua": 0,
+          "reads": 277,
+          "persisted_sectors": 368,
+          "discarded_sectors": 0
+        },
+        "fault": null,
+        "seconds": 32.03
+      }
+    }
+  ],
+  "admission_reference": {
+    "job": "job_01M97AWC8F00K4DJNDENVRQF5Q",
+    "passing_groups": 3,
+    "counterexample": "proof policy revocation alone leaves VNX6 bearer active"
+  },
+  "epoch_candidate": {
+    "schema": 13,
+    "job": "job_01M97B42TF001QJ4HMTRD054M1",
+    "passing_groups": 3,
+    "rust_unit_tests": 14,
+    "vm_qualified": false
+  }
+}

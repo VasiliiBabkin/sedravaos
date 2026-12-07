@@ -147,3 +147,18 @@ trust-policy groups PASS, actual backup rollback counterexample remains.
 Local evidence commit 805906c6ca4800ee8216b01acc9b3e129f061fed. Next VNX6 torn/subset faults, WAL
 post-COMMIT/mixed journal, actual session binding and rollback fencing.
 No public ABI or 008 promotion.
+
+### SR-008F-3 / atomic subject epoch candidate (07.12.2026)
+
+[SR-008F-3](experiments/SR-008F-3.md) four VNX6 schema12 torn-sector and
+seeded out-of-order subset VM pairs PASS, DELETE/WAL, exact old state and
+no false receipt. Twelve named VNX6 pairs cumulatively.
+[PROOF-3](contracts/VNEXT-008-PROOF-3.md): actual local ML-DSA proof-to-
+session admission; reproduced cross-plane revocation defect in schema12.
+Separate opt-in schema13 atomically changes epoch and revokes existing
+subject sessions; checks expected key/artifact/store/epoch at mint.
+14 unit tests and 3 process integration groups PASS; no schema13 VM
+qualification or migration. Local evidence commit ecd7b55d089574fc376b72ff8bc36309a982c19a. Next
+reconciliation of revoked streams, independent rollback fencing,
+broader durability and full trusted launcher. No public ABI or 008
+promotion.
