@@ -200,3 +200,14 @@ Gateway administrative channel only, no public endpoint or production
 restore. Point-in-time witness assertion; raw owner CLI not fenced,
 concurrent advance/launch and live mutation fencing, independent trust
 recovery and all-plane backup remain OPEN. G11/G17 not closed.
+
+### RECOVERY-003 exclusive reservation (07.12.2026)
+
+[RECOVERY-003](contracts/RECOVERY-003.md): real two-VDS ML-DSA-65
+exclusive reservation, actual schema14 broker READY/STOPPED, distinct
+competing generations and successor checkpoint blocked while active.
+Signed finish atomically releases and advances, retry idempotent;
+old acquire denied. Witness SIGKILL before/after COMMIT controls PASS,
+orphan grant retained with next generation denied. Local commit 1a77e2b46cea7b8603285b0ea8246a32865454be.
+No timeout takeover, actual mutation workload, durable local grant
+consumption, mandatory boot gate or live process fencing. G11/G17 OPEN.

@@ -1,0 +1,40 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "schema": 14,
+  "two_host": true,
+  "lifecycle": {
+    "job": "job_01M98M01P700BNFY922HVMN0CQ",
+    "acquire": "job_01M98M0BP8005R8331090JGTDZ",
+    "competitors_denied": [
+      "job_01M98M133Q004FHQ8A94D8EZPN",
+      "job_01M98M1MFW008RT5R9K02ZWEE7"
+    ],
+    "advance_blocked": "job_01M98M26R200NZ73T0RKVZB7P9",
+    "finish": "job_01M98M2J8J0071QD1MRNNA0ZDR",
+    "finish_retry": "job_01M98M4ZS8002P7V07E7R2TY56",
+    "old_acquire_denied": "job_01M98M5JMH0086474GW48Z8DMW"
+  },
+  "process_fault": {
+    "job": "job_01M98M6Z4Z004Y6FS12XCJ77G5",
+    "before_commit": {
+      "generation": 1,
+      "active": false
+    },
+    "after_commit": {
+      "generation": 2,
+      "active": true
+    },
+    "competitor_denied": "job_01M98M7ASE00QWCRAJGD92Z4F9"
+  },
+  "final": {
+    "head": 3,
+    "generation": 2,
+    "active": true,
+    "integrity": "ok",
+    "orphan_broker_started": false
+  },
+  "live_mutation_tested": false,
+  "automatic_takeover": false,
+  "mandatory_kernel_gate": false,
+  "vm_qualified": false
+}

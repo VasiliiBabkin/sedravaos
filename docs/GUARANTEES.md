@@ -164,3 +164,14 @@ denial. Distinct VDS and keys, physical/control-plane independence not
 proven. Trusted coordinator and private staging; mandatory only within
 test wrapper. No continuing lease, concurrent advance/launch fencing,
 all-plane rollback or production boot enforcement. G11 remains OPEN.
+
+### Exclusive recovery reservation (07.12.2026)
+
+G11/G17: [RECOVERY-003](contracts/RECOVERY-003.md) CONDITIONAL
+for named two-host distinct reservation/finish controls and witness
+process faults. Active reservation blocks distinct acquisition and
+head changes, persists if reply lost; explicit finish advances head
+atomically. Trusted coordinator, exact-request repeat, no proof of
+single execution against malicious owner, no forced takeover or
+continuous execution fencing. No live mutation or VM qualification.
+G11 remains OPEN.
