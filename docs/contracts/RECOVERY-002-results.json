@@ -1,0 +1,44 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "schema": 14,
+  "two_host": true,
+  "physical_independence_verified": false,
+  "transport": "Gateway administrative commands",
+  "signature": "ML-DSA-65",
+  "witness_head": 2,
+  "launch_cases": [
+    {
+      "case": "old1",
+      "job": "job_01M98K2ZGD008VPPBKF3X5QBA5",
+      "expected": "deny",
+      "observed": "deny"
+    },
+    {
+      "case": "new1",
+      "job": "job_01M98K3NFC00R379JS3ZB4NHWK",
+      "expected": "allow",
+      "observed": "BROKER_READY"
+    },
+    {
+      "case": "replay1",
+      "job": "job_01M98K4A1300ZMM4KQ00WJ19RF",
+      "expected": "deny",
+      "observed": "deny"
+    },
+    {
+      "case": "tamper1",
+      "job": "job_01M98K6SQQ00Z6BDVPPYKXBWVD",
+      "expected": "deny",
+      "observed": "deny"
+    },
+    {
+      "case": "timeout1",
+      "job": "job_01M98K66A700F2N9E7FAQRE90R",
+      "expected": "deny",
+      "observed": "deny"
+    }
+  ],
+  "response_control_job": "job_01M98K9J0K0093K8NJ4AYFG3C0",
+  "mandatory_os_startup_gate": false,
+  "continuous_fencing": false
+}

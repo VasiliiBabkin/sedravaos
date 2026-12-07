@@ -188,3 +188,15 @@ rollback defeats gate; no independent physical witness or mandatory
 startup integration. Local evidence commit 7ed3b33e45f949c7b2f2907d8d56878b43966df8. G11 OPEN.
 Next independent witness trust domain and recovery/startup protocol,
 WAL archive, all-plane fencing and migration.
+
+### RECOVERY-002 separate-host witness (07.12.2026)
+
+[RECOVERY-002](contracts/RECOVERY-002.md): two real VDS instances,
+separate ML-DSA-65 response key on second host, signed nonce-bound
+restore authorization and actual pinned schema14 broker launch probe.
+Five expected launch results: old denied, current READY, replay,
+tampered staging and missing response denied. Local commit 871c2d1f8c0969dddf5be07b6e72c2f1ef3573ed.
+Gateway administrative channel only, no public endpoint or production
+restore. Point-in-time witness assertion; raw owner CLI not fenced,
+concurrent advance/launch and live mutation fencing, independent trust
+recovery and all-plane backup remain OPEN. G11/G17 not closed.

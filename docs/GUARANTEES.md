@@ -154,3 +154,13 @@ authorization CONDITIONAL for named offline process tests. Actual old
 broker backup resurrects mint authority without gate. Joint witness
 rollback defeats protection; signer trust, independent monotonic state,
 mandatory launch gate and cross-plane continuous fencing OPEN.
+
+### Separate-host recovery witness (07.12.2026)
+
+G11/G17: [RECOVERY-002](contracts/RECOVERY-002.md) CONDITIONAL
+for five named two-host launch controls; real ML-DSA-65 signed
+fresh challenge, current backup launch, stale/replay/tamper/timeout
+denial. Distinct VDS and keys, physical/control-plane independence not
+proven. Trusted coordinator and private staging; mandatory only within
+test wrapper. No continuing lease, concurrent advance/launch fencing,
+all-plane rollback or production boot enforcement. G11 remains OPEN.
