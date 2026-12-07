@@ -1,0 +1,152 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "job": "job_01M977P85F00SQM6E7CP7NTJ2S",
+  "failed_fixture_job": "job_01M977K9Y400T7Y59EXTEZP97Z",
+  "vm_trials": [
+    {
+      "profile": "DELETE",
+      "phase": "COMPUTE_BEFORE",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY COMPUTE_BEFORE",
+        "block_stats": {
+          "writes": 143,
+          "flushes": 96,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3472,
+          "discarded_sectors": 56
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE COMPUTE_BEFORE {\"values\": {\"1\": 10, \"2\": 20, \"3\": 100}, \"inquiry\": 3, \"ack\": 1}",
+        "block_stats": {
+          "writes": 27,
+          "flushes": 16,
+          "fua": 0,
+          "reads": 217,
+          "persisted_sectors": 496,
+          "discarded_sectors": 0
+        }
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "COMPUTE_AFTER",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY COMPUTE_AFTER",
+        "block_stats": {
+          "writes": 154,
+          "flushes": 102,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 3872,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE COMPUTE_AFTER {\"values\": {\"1\": 10, \"2\": 20, \"3\": 105}, \"inquiry\": 0, \"ack\": 1}",
+        "block_stats": {
+          "writes": 18,
+          "flushes": 10,
+          "fua": 0,
+          "reads": 309,
+          "persisted_sectors": 328,
+          "discarded_sectors": 0
+        }
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "JOURNAL_ACK",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY JOURNAL_ACK",
+        "block_stats": {
+          "writes": 309,
+          "flushes": 211,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 8168,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE JOURNAL_ACK {\"values\": {\"1\": 7, \"2\": 23, \"3\": 110}, \"ack\": 5, \"retired\": true, \"segments\": 2, \"action_events\": 1}",
+        "block_stats": {
+          "writes": 32,
+          "flushes": 18,
+          "fua": 0,
+          "reads": 517,
+          "persisted_sectors": 696,
+          "discarded_sectors": 0
+        }
+      },
+      "journal_recovery": {
+        "before": [
+          "committed",
+          "committed",
+          "committed",
+          "committed",
+          "cancelled"
+        ],
+        "queries": [],
+        "ack": 5,
+        "retired": true
+      }
+    },
+    {
+      "profile": "DELETE",
+      "phase": "JOURNAL_CANCEL",
+      "cut": {
+        "marker": "POWERLAB_CUT_READY JOURNAL_CANCEL",
+        "block_stats": {
+          "writes": 258,
+          "flushes": 175,
+          "fua": 0,
+          "reads": 12,
+          "persisted_sectors": 6936,
+          "discarded_sectors": 0
+        }
+      },
+      "recovery": {
+        "marker": "POWERLAB_PASS DELETE JOURNAL_CANCEL {\"values\": {\"1\": 7, \"2\": 23, \"3\": 110}, \"ack\": 5, \"retired\": true, \"segments\": 2, \"action_events\": 1}",
+        "block_stats": {
+          "writes": 83,
+          "flushes": 54,
+          "fua": 0,
+          "reads": 481,
+          "persisted_sectors": 1928,
+          "discarded_sectors": 0
+        }
+      },
+      "journal_recovery": {
+        "before": [
+          "pending",
+          "pending",
+          "pending",
+          "pending",
+          "pending"
+        ],
+        "queries": [
+          0,
+          0,
+          0,
+          0,
+          7
+        ],
+        "ack": 5,
+        "retired": true
+      }
+    }
+  ],
+  "regression": {
+    "rust": 14,
+    "nbd": 6,
+    "journal": 2,
+    "passed": 22
+  },
+  "identity_proof": {
+    "groups": 4,
+    "passed": 4,
+    "job": "job_01M977VTCH00SXH69FQARXGREX"
+  }
+}

@@ -89,3 +89,16 @@ G11/G17 counterexample: intact older local registry accepted absent
 independent minimum; configured minimum rejects old package but is not
 durable external rollback fencing. Key lifecycle, policy provenance,
 atomic update/stream migration, VM faults remain OPEN.
+
+### VNX6 first VM evidence and subject proof (07.12.2026)
+
+G01/G02/G04/G06: [SR-008F-1](experiments/SR-008F-1.md) four named
+VNX6 VM scenarios CONDITIONAL, including 56 discarded sectors at
+pre-COMMIT cut, post-COMMIT receipt recovery and four-kind journal
+after ACK/cancel. No transfer of VNX5 block-fault evidence. Full
+durability, WAL, backup rollback, in-flight faults remain OPEN.
+G08: [VNEXT-008-PROOF-1](contracts/VNEXT-008-PROOF-1.md) local
+ML-DSA-65 proof, single-use challenge, key/subject/purpose binding,
+expiry and in-memory key epoch controls CONDITIONAL. Actual independent
+authentication/session binding, durable revocation and trust lifecycle
+OPEN. No public admission endpoint.

@@ -122,3 +122,15 @@ minimum; configured minimum rejects it. No external monotonic storage,
 automatic live upgrade, PKI or system-update qualification. Next qualify
 VNX6 in VM and examine launcher, subject identity and trust lifecycle.
 ADR-0007 unchanged; no public ABI or 008 promotion.
+
+### SR-008F-1 / subject proof preparation (07.12.2026)
+
+[SR-008F-1](experiments/SR-008F-1.md) four VNX6 DELETE/EXTRA VM pairs
+PASS: compute before/after COMMIT, mixed journal after ACK and after
+cancel before local observation. First cut discards 56 dirty sectors;
+others zero. 22 repeated controls PASS. First wrong-initramfs launch
+retained as fixture failure, excluded. [VNEXT-008-PROOF-1](contracts/VNEXT-008-PROOF-1.md)
+4 groups PASS with actual ML-DSA-65 local proof of possession, no broker
+session issuance or durable identity epoch. Local evidence commit e11672681c73dc97d3f37745ee6ccff9190b3d65.
+Remaining VNX6 in-flight faults, WAL, recovery and isolation gates OPEN.
+No promotion to 008 or public ABI; ADR-0007 unchanged.
