@@ -142,3 +142,15 @@ CONDITIONAL named process tests; no guest disclosure, ACK equivalence,
 cross-stream deduplication, archive signing or independent audit proof.
 G01/G04 schema14 process faults only, VM and migration OPEN.
 G11 external rollback fencing still OPEN.
+
+### Archive VM and offline witness (07.12.2026)
+
+G01/G04/G08: [SR-008G-2](experiments/SR-008G-2.md) schema14 two
+DELETE archive VM pairs CONDITIONAL, exact receipt/archive state,
+no revived revoked bearer. Other journal modes and faults OPEN.
+G11/G17: [RECOVERY-001](contracts/RECOVERY-001.md) signed current
+checkpoint comparison, monotonic subject epoch and explicit restore
+authorization CONDITIONAL for named offline process tests. Actual old
+broker backup resurrects mint authority without gate. Joint witness
+rollback defeats protection; signer trust, independent monotonic state,
+mandatory launch gate and cross-plane continuous fencing OPEN.

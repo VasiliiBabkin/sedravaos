@@ -1,0 +1,67 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "schema14": {
+    "job": "job_01M98CXD4W00X0F4QGN3NTZW5D",
+    "vm_trials": [
+      {
+        "profile": "DELETE",
+        "phase": "BEFORE_ARCHIVE",
+        "cut": {
+          "marker": "POWERLAB_CUT_READY BEFORE_ARCHIVE",
+          "block_stats": {
+            "writes": 158,
+            "flushes": 102,
+            "fua": 0,
+            "reads": 12,
+            "persisted_sectors": 3968,
+            "discarded_sectors": 56
+          }
+        },
+        "recovery": {
+          "marker": "POWERLAB_PASS DELETE BEFORE_ARCHIVE {\"archive_before_retry\": 0, \"live_receipts_before_retry\": 1, \"archive_after_retry\": 1, \"value\": 105, \"old_denied\": true, \"other_subject\": true}",
+          "block_stats": {
+            "writes": 20,
+            "flushes": 10,
+            "fua": 0,
+            "reads": 295,
+            "persisted_sectors": 472,
+            "discarded_sectors": 0
+          }
+        }
+      },
+      {
+        "profile": "DELETE",
+        "phase": "AFTER_ARCHIVE",
+        "cut": {
+          "marker": "POWERLAB_CUT_READY AFTER_ARCHIVE",
+          "block_stats": {
+            "writes": 169,
+            "flushes": 108,
+            "fua": 0,
+            "reads": 12,
+            "persisted_sectors": 4400,
+            "discarded_sectors": 0
+          }
+        },
+        "recovery": {
+          "marker": "POWERLAB_PASS DELETE AFTER_ARCHIVE {\"archive_before_retry\": 1, \"live_receipts_before_retry\": 0, \"archive_after_retry\": 1, \"value\": 105, \"old_denied\": true, \"other_subject\": true}",
+          "block_stats": {
+            "writes": 11,
+            "flushes": 6,
+            "fua": 0,
+            "reads": 247,
+            "persisted_sectors": 120,
+            "discarded_sectors": 0
+          }
+        }
+      }
+    ]
+  },
+  "recovery_witness": {
+    "job": "job_01M98D46D900JVVM3J75WVQ4K6",
+    "passing_groups": 3,
+    "initial_failed_job": "job_01M98D1Y5Q00J5ZQF2K82WM6PS",
+    "independent_physical_rollback_domain": false,
+    "mandatory_startup_gate": false
+  }
+}

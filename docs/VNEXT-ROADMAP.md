@@ -175,3 +175,16 @@ transactional quota reclamation, no restoration of revoked authority.
 Local source commit 481e4d5c5f03255cff9f9ec484c71f31543dfc16. Schema14 VM qualification, external
 rollback fencing, operator reconciliation and production launcher OPEN.
 No promotion to public ABI or VNEXT-008.
+
+### SR-008G-2 / offline recovery witness (07.12.2026)
+
+[SR-008G-2](experiments/SR-008G-2.md): two schema14 DELETE archive
+VM pairs PASS before/after COMMIT; exact receipt/archive, revoked
+authority remains denied, idempotent retry. Separate [RECOVERY-001](contracts/RECOVERY-001.md)
+ML-DSA-65 signed offline checkpoint witness; three actual process groups
+PASS. Old raw broker backup resurrects mint authority without gate,
+current witness rejects stale checkpoint and decreasing epoch. Joint
+rollback defeats gate; no independent physical witness or mandatory
+startup integration. Local evidence commit 7ed3b33e45f949c7b2f2907d8d56878b43966df8. G11 OPEN.
+Next independent witness trust domain and recovery/startup protocol,
+WAL archive, all-plane fencing and migration.
