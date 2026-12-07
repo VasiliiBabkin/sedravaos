@@ -162,3 +162,16 @@ qualification or migration. Local evidence commit ecd7b55d089574fc376b72ff8bc363
 reconciliation of revoked streams, independent rollback fencing,
 broader durability and full trusted launcher. No public ABI or 008
 promotion.
+
+### SR-008G-1 / revoked-stream reconciliation (07.12.2026)
+
+[SR-008G-1](experiments/SR-008G-1.md) four schema13 epoch-policy VM
+pairs PASS, DELETE/WAL before/after COMMIT. Retains earlier receipt,
+atomic revoke and independent subject access. Synthetic fingerprints,
+not PQ signature verification in VM. Separate [PROOF-4](contracts/VNEXT-008-PROOF-4.md)
+schema14 owner-only explicit review/archive, exact digest binding and
+transactional quota reclamation, no restoration of revoked authority.
+14 Rust tests + 3 archive + 3 epoch-regression process groups PASS.
+Local source commit 481e4d5c5f03255cff9f9ec484c71f31543dfc16. Schema14 VM qualification, external
+rollback fencing, operator reconciliation and production launcher OPEN.
+No promotion to public ABI or VNEXT-008.

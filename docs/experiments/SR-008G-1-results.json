@@ -1,0 +1,121 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "schema13": {
+    "job": "job_01M97VGE9E0025FB2SM2EP708H",
+    "vm_trials": [
+      {
+        "profile": "DELETE",
+        "phase": "BEFORE_POLICY",
+        "cut": {
+          "marker": "POWERLAB_CUT_READY BEFORE_POLICY",
+          "block_stats": {
+            "writes": 149,
+            "flushes": 96,
+            "fua": 0,
+            "reads": 12,
+            "persisted_sectors": 3752,
+            "discarded_sectors": 56
+          }
+        },
+        "recovery": {
+          "marker": "POWERLAB_PASS DELETE BEFORE_POLICY {\"epoch\": 1, \"enabled\": true, \"revoked\": 0, \"value\": 105, \"receipts\": 1, \"other_subject\": true, \"old_mint_denied\": false}",
+          "block_stats": {
+            "writes": 20,
+            "flushes": 10,
+            "fua": 0,
+            "reads": 261,
+            "persisted_sectors": 376,
+            "discarded_sectors": 0
+          }
+        }
+      },
+      {
+        "profile": "DELETE",
+        "phase": "AFTER_POLICY",
+        "cut": {
+          "marker": "POWERLAB_CUT_READY AFTER_POLICY",
+          "block_stats": {
+            "writes": 158,
+            "flushes": 102,
+            "fua": 0,
+            "reads": 12,
+            "persisted_sectors": 3992,
+            "discarded_sectors": 0
+          }
+        },
+        "recovery": {
+          "marker": "POWERLAB_PASS DELETE AFTER_POLICY {\"epoch\": 2, \"enabled\": false, \"revoked\": 2, \"value\": 105, \"receipts\": 1, \"other_subject\": true, \"old_mint_denied\": true}",
+          "block_stats": {
+            "writes": 8,
+            "flushes": 4,
+            "fua": 0,
+            "reads": 281,
+            "persisted_sectors": 80,
+            "discarded_sectors": 0
+          }
+        }
+      },
+      {
+        "profile": "WAL",
+        "phase": "BEFORE_POLICY",
+        "cut": {
+          "marker": "POWERLAB_CUT_READY BEFORE_POLICY",
+          "block_stats": {
+            "writes": 148,
+            "flushes": 100,
+            "fua": 0,
+            "reads": 12,
+            "persisted_sectors": 3720,
+            "discarded_sectors": 0
+          }
+        },
+        "recovery": {
+          "marker": "POWERLAB_PASS WAL BEFORE_POLICY {\"epoch\": 1, \"enabled\": true, \"revoked\": 0, \"value\": 105, \"receipts\": 1, \"other_subject\": true, \"old_mint_denied\": false}",
+          "block_stats": {
+            "writes": 15,
+            "flushes": 8,
+            "fua": 0,
+            "reads": 180,
+            "persisted_sectors": 272,
+            "discarded_sectors": 0
+          }
+        }
+      },
+      {
+        "profile": "WAL",
+        "phase": "AFTER_POLICY",
+        "cut": {
+          "marker": "POWERLAB_CUT_READY AFTER_POLICY",
+          "block_stats": {
+            "writes": 154,
+            "flushes": 104,
+            "fua": 0,
+            "reads": 12,
+            "persisted_sectors": 3848,
+            "discarded_sectors": 0
+          }
+        },
+        "recovery": {
+          "marker": "POWERLAB_PASS WAL AFTER_POLICY {\"epoch\": 2, \"enabled\": false, \"revoked\": 2, \"value\": 105, \"receipts\": 1, \"other_subject\": true, \"old_mint_denied\": true}",
+          "block_stats": {
+            "writes": 8,
+            "flushes": 4,
+            "fua": 0,
+            "reads": 278,
+            "persisted_sectors": 80,
+            "discarded_sectors": 0
+          }
+        }
+      }
+    ]
+  },
+  "schema14": {
+    "vm_qualified": false,
+    "build_job": "job_01M97VN6EF001WTRZDRXJCYG6K",
+    "unit_tests": 14,
+    "reconcile_job": "job_01M97VR9SM00V6SC94YB3HVA0T",
+    "reconcile_groups": 3,
+    "epoch_regression_job": "job_01M97VTVVE001717N879AE1RD4",
+    "epoch_regression_groups": 3
+  }
+}

@@ -130,3 +130,15 @@ changes policy and revokes all old subject sessions atomically.
 Named process tests CONDITIONAL; independent identity, actual launcher,
 orphan admission, receipt reconciliation and VM qualification OPEN.
 G11 rollback fencing remains OPEN, including all-plane backup restore.
+
+### Epoch VM controls and revoked stream archival (07.12.2026)
+
+G08: [SR-008G-1](experiments/SR-008G-1.md) schema13 four VM pairs
+CONDITIONAL, atomic epoch/revocation before/after COMMIT in DELETE/WAL.
+[PROOF-4](contracts/VNEXT-008-PROOF-4.md) schema14 owner-only explicit
+archive retains exact remaining terminal receipt evidence and metadata,
+reclaims persistent session slot, does not re-enable old bearer.
+CONDITIONAL named process tests; no guest disclosure, ACK equivalence,
+cross-stream deduplication, archive signing or independent audit proof.
+G01/G04 schema14 process faults only, VM and migration OPEN.
+G11 external rollback fencing still OPEN.
