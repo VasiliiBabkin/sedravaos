@@ -175,3 +175,13 @@ atomically. Trusted coordinator, exact-request repeat, no proof of
 single execution against malicious owner, no forced takeover or
 continuous execution fencing. No live mutation or VM qualification.
 G11 remains OPEN.
+
+### Supervised launch and mutated checkpoint (07.12.2026)
+
+G01/G04/G11/G17: [RECOVERY-004](contracts/RECOVERY-004.md) CONDITIONAL
+for seven local actual process groups, single-use grant ledger, guarded
+broker parent-death test, signed mutated backup, exact restored replay.
+No guarantee against ledger rollback or trusted-owner bypass, no arbitrary
+descendant containment, mandatory boot or integrated two-host supervisor
+qualification. Orphan reservation retained without automatic takeover.
+G11 remains OPEN.

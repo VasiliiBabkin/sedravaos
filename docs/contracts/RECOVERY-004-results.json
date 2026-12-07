@@ -1,0 +1,34 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "schema": 14,
+  "job": "job_01M9938HTS003RVBGE79HGTFP4",
+  "groups": 7,
+  "passed": 7,
+  "initial_failed_job": "job_01M9931HTW00GRQ50WB09HSPZD",
+  "witness_location": "local synthetic registry",
+  "real_two_host_supervisor_test": false,
+  "guard_sha256": "2ad954de7c49b6c4bc46ef0eb3162fdba3bdd79d64f2780b1b225e0994a12bcb",
+  "results": {
+    "concurrent_grant_consumption": [
+      0,
+      10
+    ],
+    "post_consume_crash_replay_denied": true,
+    "tampered_guard_denied": true,
+    "writable_stage_denied": true,
+    "values": {
+      "1": 7,
+      "2": 23,
+      "3": 105
+    },
+    "terminal_receipts": 3,
+    "audit_events": 1,
+    "document_segments": 2,
+    "restored_exact_replays": 3,
+    "parent_sigkill_child_sigkill": true,
+    "witness_active_generation": 2,
+    "next_generation_denied": true
+  },
+  "production_deployed": false,
+  "vm_qualified": false
+}

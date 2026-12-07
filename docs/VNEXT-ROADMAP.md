@@ -211,3 +211,15 @@ old acquire denied. Witness SIGKILL before/after COMMIT controls PASS,
 orphan grant retained with next generation denied. Local commit 1a77e2b46cea7b8603285b0ea8246a32865454be.
 No timeout takeover, actual mutation workload, durable local grant
 consumption, mandatory boot gate or live process fencing. G11/G17 OPEN.
+
+### RECOVERY-004 supervised single-use launch (07.12.2026)
+
+[RECOVERY-004](contracts/RECOVERY-004.md): seven named local process
+groups PASS with actual signed witness and unchanged schema14 broker.
+Durable single-use consumption, concurrent/crash controls, guard
+integrity, Linux parent-death signal, mixed raw/action/document mutation,
+signed checkpoint and actual restored exact receipt replay. Actual
+supervisor SIGKILL terminates guarded broker; witness remains reserved.
+Local commit 662fa8f568b4c195010f27ae2d69ee7d8843b455. Separate two-VDS integration not yet repeated
+with this supervisor. Durable finalization/ack journal, orphan
+reconciliation, local ledger rollback fencing and all-plane recovery OPEN.
