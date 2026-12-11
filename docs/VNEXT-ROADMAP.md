@@ -245,3 +245,12 @@ commit and restored receipt replay, independent disk inspection.
 Local commit 32114b9ec5cfdc4569e2c122152f883c1d645ec1. No network, controlled HTTP, authenticated
 runtime or Recovery Witness integration into boot. SERVER-001 OPEN;
 no promotion or weakening of prior gates.
+
+### SERVER-001A inventory (11.12.2026)
+
+[Component inventory](experiments/SERVER-001A-INVENTORY.md): all 690
+regular-file hashes match staging, fault broker absent. Two repacks
+of unchanged staging are byte-identical and match original inventory.
+No new signed or boot-qualified image. Source commit 17df35c1870a92031d106c59ee47c7917d2a465a.
+Application integration blocked by execution tool, no new VM evidence.
+Full reproducibility, SBOM, dependency pruning and SERVER-001 remain OPEN.

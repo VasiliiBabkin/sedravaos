@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "archive_bytes": 59211776,
+  "entry_count": 755,
+  "types": {
+    "file": 690,
+    "directory": 61,
+    "symlink": 4,
+    "other": 0
+  },
+  "file_bytes": 59096746,
+  "groups": {
+    ".": {
+      "entries": 1,
+      "file_bytes": 0
+    },
+    "bin": {
+      "entries": 7,
+      "file_bytes": 5192816
+    },
+    "data": {
+      "entries": 1,
+      "file_bytes": 0
+    },
+    "dev": {
+      "entries": 1,
+      "file_bytes": 0
+    },
+    "etc": {
+      "entries": 3,
+      "file_bytes": 40
+    },
+    "guest.py": {
+      "entries": 1,
+      "file_bytes": 6251
+    },
+    "init": {
+      "entries": 1,
+      "file_bytes": 506
+    },
+    "lib": {
+      "entries": 39,
+      "file_bytes": 22508872
+    },
+    "lib64": {
+      "entries": 2,
+      "file_bytes": 236616
+    },
+    "proc": {
+      "entries": 1,
+      "file_bytes": 0
+    },
+    "run": {
+      "entries": 1,
+      "file_bytes": 0
+    },
+    "sys": {
+      "entries": 1,
+      "file_bytes": 0
+    },
+    "tmp": {
+      "entries": 1,
+      "file_bytes": 0
+    },
+    "usr": {
+      "entries": 695,
+      "file_bytes": 31151645
+    }
+  },
+  "date": "2026-12-11",
+  "job": "job_01M9K1QXA000EHRV5P254ZNB2J",
+  "regular_file_hash_matches": 690,
+  "fault_binary_present": false,
+  "repack": {
+    "job": "job_01M9K1S0G800YZMBH04GDCF1Y4",
+    "bytes": 23606698,
+    "sha256": "f400f1c6fb12fc3f2d562bd119790b5196840270909bd5ec8abf36778b9e2b25",
+    "byte_identical": true,
+    "inventory_matches_original": true,
+    "boot_tested": false
+  },
+  "application_integration": "blocked_not_executed"
+}
