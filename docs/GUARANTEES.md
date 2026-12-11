@@ -185,3 +185,13 @@ No guarantee against ledger rollback or trusted-owner bypass, no arbitrary
 descendant containment, mandatory boot or integrated two-host supervisor
 qualification. Orphan reservation retained without automatic takeover.
 G11 remains OPEN.
+
+### Durable finalization (11.12.2026)
+
+G01/G04/G11/G17: [RECOVERY-005](contracts/RECOVERY-005.md)
+CONDITIONAL for ten named local process groups. Exact durable finish
+request and signed acknowledgment, lost-response retry, before/after
+local COMMIT controls, next-generation admission only after confirmation.
+Actual two-host workload and first witness commit observed; local ack
+pending, remote retry and restored second generation unverified.
+Local ledger rollback and full distributed recovery remain OPEN.

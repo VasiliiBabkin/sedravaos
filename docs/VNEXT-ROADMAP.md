@@ -223,3 +223,15 @@ supervisor SIGKILL terminates guarded broker; witness remains reserved.
 Local commit 662fa8f568b4c195010f27ae2d69ee7d8843b455. Separate two-VDS integration not yet repeated
 with this supervisor. Durable finalization/ack journal, orphan
 reconciliation, local ledger rollback fencing and all-plane recovery OPEN.
+
+### RECOVERY-005 durable finalization (11.12.2026)
+
+[RECOVERY-005](contracts/RECOVERY-005.md): ten local process groups
+PASS, exact persisted finish packet and signed acknowledgment, real
+broker workload/replay and process cuts. Fresh two-host witness grants
+actual supervised workload; remote finish committed head2, local
+packet remains pending because subsequent relay was blocked by tool.
+Remote retry/confirmation and second generation not verified.
+Local source commit d00e1e7747f1fca7478af9b2c8f107b8b6cfa187. Ledger rollback, orphan recovery,
+VM qualification and multi-plane recovery OPEN. No server-profile
+promotion.

@@ -1,0 +1,38 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "schema": 14,
+  "local": {
+    "job": "job_01M9JZ0EMZ009P0HTXQ4XHGZWZ",
+    "groups": 10,
+    "passed": 10,
+    "finalization_process_faults": true,
+    "exact_retry": true,
+    "restored_exact_replays": 3
+  },
+  "remote": {
+    "prepare_job": "job_01M9JZ3Y59003TS4ZD81GRVANC",
+    "workload_job": "job_01M9JZ5S6F00H3X1G0JN92HGVR",
+    "finish_job": "job_01M9JZ84PJ00WAXS0MQW4BVCW7",
+    "values": [
+      7,
+      23,
+      105
+    ],
+    "receipts": 3,
+    "events": 1,
+    "segments": 2,
+    "head": 2,
+    "generation": 1,
+    "active": false,
+    "remote_integrity": "ok",
+    "local_packet_present": true,
+    "local_ack_present": false,
+    "local_integrity": "ok",
+    "broker_socket_absent": true,
+    "retry_confirmed": false,
+    "second_generation_tested": false,
+    "blocker": "tool safety control stopped subsequent relay"
+  },
+  "production_deployed": false,
+  "vm_qualified": false
+}
