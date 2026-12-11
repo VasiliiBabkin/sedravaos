@@ -195,3 +195,12 @@ local COMMIT controls, next-generation admission only after confirmation.
 Actual two-host workload and first witness commit observed; local ack
 pending, remote retry and restored second generation unverified.
 Local ledger rollback and full distributed recovery remain OPEN.
+
+### Offline boot bundle (11.12.2026)
+
+[SERVER-001A](experiments/SERVER-001A.md) CONDITIONAL for four named
+clean VM boots, synthetic write and restart/replay, explicit missing
+and existing-store refusals, five host-side signed-bundle negative
+controls. No Secure Boot, mandatory recovery gate, arbitrary power
+loss, public network or independent-kernel claim. SERVER-001 and
+G11/G17 remain OPEN.

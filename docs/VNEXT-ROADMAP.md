@@ -235,3 +235,13 @@ Remote retry/confirmation and second generation not verified.
 Local source commit d00e1e7747f1fca7478af9b2c8f107b8b6cfa187. Ledger rollback, orphan recovery,
 VM qualification and multi-plane recovery OPEN. No server-profile
 promotion.
+
+### SERVER-001A offline boot bundle (11.12.2026)
+
+[SERVER-001A](experiments/SERVER-001A.md): actual pinned schema14 Linux
+boot bundle, ML-DSA-65 host-side manifest verification, five negative
+bundle controls, four QEMU boot cases PASS/expected refusal. Actual
+commit and restored receipt replay, independent disk inspection.
+Local commit 32114b9ec5cfdc4569e2c122152f883c1d645ec1. No network, controlled HTTP, authenticated
+runtime or Recovery Witness integration into boot. SERVER-001 OPEN;
+no promotion or weakening of prior gates.

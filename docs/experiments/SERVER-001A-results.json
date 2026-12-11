@@ -1,0 +1,54 @@
+{
+  "status": "PARTIAL_CONDITIONAL_GO",
+  "schema": 14,
+  "build_job": "job_01M9K11BBD00VY6XHNGR837JV8",
+  "boot_job": "job_01M9K12M1X00XK4Q7M1VFBGH7B",
+  "signature_controls_job": "job_01M9K14H9400Y370KNW9KC31PQ",
+  "signature_negative_controls": 5,
+  "offline_inspection_job": "job_01M9K18YAX00A8Y71JFE141M6B",
+  "bundle": {
+    "files": {
+      "initramfs.gz": {
+        "sha256": "77d2cbc0a7232bbdcbd71ac0c9732b89b0ba700e0e835d5f547da8e1e989db8c",
+        "size": 23637069
+      },
+      "kernel": {
+        "sha256": "fc6f2a37b8dafff46ac1ff66361503b1f6eeab0e2df680447299235b7d6453be",
+        "size": 15128968
+      }
+    },
+    "format": 1,
+    "profile": "SERVER-001A-offline-lab"
+  },
+  "boots": [
+    {
+      "case": "first",
+      "marker": "SERVER001A PASS provision {\"value\": 105, \"receipts\": 1, \"isolated_uid\": true, \"network_devices\": [\"lo\"], \"replay\": false}",
+      "exit": 0,
+      "seconds": 41.23
+    },
+    {
+      "case": "restart",
+      "marker": "SERVER001A PASS resume {\"value\": 105, \"receipts\": 1, \"isolated_uid\": true, \"network_devices\": [\"lo\"], \"replay\": true}",
+      "exit": 0,
+      "seconds": 32.4
+    },
+    {
+      "case": "duplicate",
+      "marker": "SERVER001A REFUSED existing store",
+      "exit": 0,
+      "seconds": 32.01
+    },
+    {
+      "case": "missing",
+      "marker": "SERVER001A REFUSED missing store",
+      "exit": 0,
+      "seconds": 34.04
+    }
+  ],
+  "blank_store_created": false,
+  "network_enabled": false,
+  "secure_boot": false,
+  "full_server_001": false,
+  "production_deployed": false
+}
